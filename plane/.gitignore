@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+
+# working renders at the top level; gallery/ is checked in on purpose
+/out*.png
+
+# media: source tracks and rendered videos, both big and both regenerable
+*.mp3
+*.wav
+*.mp4
+*.mkv
+*.mov
+
+# explainer: rendered scenes, generated narration, verification sheets
+explainer/build/
+explainer/audio/*.mp3
+explainer/check/
