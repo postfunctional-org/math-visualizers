@@ -1,0 +1,327 @@
+# 4D visualizer — default configuration.
+# Every tunable lives here. This file is copied into the output directory
+# alongside any render, and its hash is checkpointed so a resume can refuse
+# to continue with different parameters.
+
+[render]
+fps = 60
+subframes = 16          # temporal supersamples per output frame (motion blur)
+width = 2560
+height = 1080
+# Keep frames linear and unclamped so the grade can be changed without
+# re-rendering. Written as half-float EXR.
+linear_frames = true
+
+[audio]
+sample_rate = 48000
+
+[analysis]
+# STFT for slowly-varying spectral features (centroid, flatness, chroma, mfcc).
+# These have ~43 ms of analysis support, so a fine hop buys nothing.
+n_fft = 2048
+hop = 512
+# Envelope followers run in the time domain at full rate and decimate to the
+# timeline rate, so transients land where they actually happened.
+env_lowpass_hz = 28.0   # zero-phase smoothing of rectified band signals
+onset_lowpass_hz = 60.0 # zero-phase smoothing applied to the rectified derivative
+norm_percentiles = [2.0, 98.0]
+# Cap on the learned cross-band leakage coefficient. Measured genuine bleed
+# between these bands (as energy rise) runs 0.03-0.33; genuine co-occurrence,
+# which no temporal statistic can tell apart from bleed, sits at 0.5-1.0. The
+# bound lives in that gap. It is a hypothesis test, not a clamp: a ratio above
+# it means the leakage model does not apply to that pair, so nothing is
+# subtracted at all. (This track's real kick->snare bleed measures 0.46, while
+# snare->kick co-occurrence measures 0.72 -- the bound must separate those.)
+max_leak = 0.55
+
+# 5 log-spaced bands, used as a fallback when separation does poorly.
+band_edges_hz = [20.0, 120.0, 500.0, 2000.0, 6000.0, 16000.0]
+
+# Sub-bands carved out of the isolated drums stem. demucs gives one drums
+# stem; xw/yw/zw need kick vs snare vs hat separately.
+[analysis.drum_split]
+kick  = [30.0, 120.0]
+snare = [180.0, 900.0]
+hat   = [6000.0, 15000.0]
+
+[analysis.beats]
+tempo_min = 60.0
+tempo_max = 200.0
+beats_per_bar = 4
+
+[analysis.segments]
+mfcc_n = 20
+kernel_bars = 2         # checkerboard novelty kernel width, in bars
+ssm_rate = 10.0         # Hz; self-similarity matrix resolution
+min_segment_s = 10.0
+peak_delta = 0.12       # novelty peak prominence, relative to range
+
+[separation]
+# Off for synthetic test signals: a click track has no "drums" for demucs to
+# find, and the mix itself is the right stem to analyse.
+enabled = true
+model = "htdemucs"
+device = "cuda"
+shifts = 2              # test-time augmentation; one-time cost, so pay it
+overlap = 0.5
+
+# --------------------------------------------------------------------------
+# Phase 4 mapping: audio -> rotation state
+#
+# Nothing here maps a feature straight onto an angle. Each w-plane carries a
+# damped harmonic oscillator that onsets kick; the oscillator's displacement
+# modulates the plane's angular *velocity*. That is what makes the object move
+# like a physical thing that was struck, with a visible ring-out, instead of
+# jittering in lockstep with the waveform.
+# --------------------------------------------------------------------------
+[mapping]
+# Oscillator: x'' = -k x - c x' + drive
+# Stiffer and better damped than the brief's suggested starting point of
+# k=40, c=6. At 40 the ring lasts 0.33 s while beats arrive every 0.47 s, so
+# each hit landed on top of the last and the excitation never returned to rest
+# - it sat between 0.47 and 0.54 across half a second, which is a DC level, not
+# a pulse. At 110 the response completes inside a beat and still rings.
+k = 110.0                # stiffness -> ring frequency sqrt(k)/2pi ~ 1.67 Hz
+c = 14.0                 # damping   -> zeta ~ 0.67, decay ~0.14 s
+drive_gain = 1.0         # peak oscillator displacement per unit onset
+# Raised with k. A stiffer oscillator returns to rest between hits, which is
+# what makes the response read as struck rather than smeared - but its mean
+# displacement is lower, so the same gain gave smaller rate excursions. At 2.0
+# the xw rate swings 0.06..2.33 rad/s, a 39x speed change on a kick.
+omega_gain = 2.0         # rad/s of extra plane rate per unit displacement
+omega_base = 0.16        # rad/s the w-planes turn with no input at all
+
+# Which driver excites which w-plane. The whole thesis is that these three are
+# audio-driven; if only xy/xz/yz moved, the project would have failed.
+[mapping.drivers]
+xw = "onset_kick"
+yw = "onset_snare"
+zw = "onset_hat"
+# Used when separation is poor. band0 = 20-120 Hz, band2 = 500-2k, band4 = 6-16k.
+fallback_xw = "band0"
+fallback_yw = "band2"
+fallback_zw = "band4"
+
+[mapping.drift]
+# Ordinary 3D rotation, deliberately slow and deliberately suppressed while
+# the fourth dimension is busy: if everything moves at once the 4D motion
+# reads as noise rather than as motion.
+rate_xy = 0.055
+rate_xz = -0.037
+rate_yz = 0.029
+attenuation = 0.85       # fraction of drift removed at full w-excitation
+
+[mapping.d_w]
+# Projection distance, from spectral centroid. Brighter timbre pulls the
+# projection point closer and exaggerates the perspective.
+near = 1.45
+far = 3.40
+smooth_hz = 2.5
+min_clearance = 0.45     # d_w may never come closer than this to max |w|
+
+[mapping.w_slice]
+# Which 3D slice of the 4D field is being rendered. Sweeps slowly so the
+# surface's topology changes are legible, with bass pushing it further out.
+lfo_hz = 0.037
+depth = 0.62
+bass_gain = 0.30
+smooth_hz = 1.5
+
+[mapping.anticipation]
+# The single clearest thing offline rendering can do that realtime cannot:
+# the beat grid and segment boundaries are known before frame zero, so the
+# object can already be accelerating into a drop instead of responding after
+# it.
+bars = 8.0               # ramp length before a high-energy boundary
+gain = 0.22              # added to omega_base at full ramp; deliberately
+                         # small, so it biases the motion rather than dominating
+                         # it -- at 0.85 all three w-planes just tracked the ramp
+release_bars = 1.0       # decay after the boundary
+shape = 2.0              # ramp exponent; >1 keeps it subtle until late
+
+[mapping.isoclinic]
+# |theta1| = |theta2| makes the rotation isoclinic: every point moves through
+# the same angle and the object glides along Hopf fibers. Detected, not forced.
+tolerance = 0.03         # rates within 3%
+min_duration = 0.20      # for at least 200 ms
+# ...and BOTH planes must actually be turning. Two planes idling at omega_base
+# satisfy "within 3%" trivially, which made a drumless intro read as 13 seconds
+# of isoclinic rotation; gating on the average then let one driven plane carry a
+# window while the other sat still, giving 24 identical 0.39 s hits as xw drifted
+# through zw's constant rate. The state being looked for is the object gliding
+# along Hopf fibers, which needs both planes moving together.
+min_excitation = 0.10
+coupling = 1.0          # weak pull toward each other when already close
+capture = 0.16           # only couple when already within 12%
+
+# --------------------------------------------------------------------------
+# Phase 6 renderer
+# --------------------------------------------------------------------------
+[render6]
+object = "duocylinder"
+object_sequence = ["duocylinder", "gyroid", "clifford", "duocylinder", "tesseract", "metaballs"]
+switch_on_segments = true
+exposure = 1.0
+w_extent = 0.70          # the object's actual reach in w. Must match the shape,
+                         # not exceed it: at 1.25 the tint only used the middle
+                         # third of the ramp and everything came out lavender.
+cell_scale = 5.5         # 4D texture frequency; gives regions a stable identity
+hue_per_segment = 0.11   # palette shift at each structural boundary
+w_readout = true
+w_readout_alpha = 0.55
+
+[render6.camera]
+distance = 2.15
+yaw = 0.35
+pitch = 0.18
+fov = 0.70
+focus = 2.15
+yaw_per_segment = 0.30    # amplitude of a bounded oscillation, not a step
+pitch_per_segment = 0.10
+
+[render6.control]
+# The 3D reference object, rotating only in xy.
+show = true
+scale = 0.19
+# Offset in CAMERA space (right, up) at the focal distance, so the reference
+# stays the same size in the same corner regardless of where the camera orbits.
+x = -1.28
+y = -0.34
+
+# Quality: what the brief means by trading time for quality. No frame budget.
+[render6.quality]
+# Measured on this machine: a 4070 Ti SUPER renders these settings at roughly
+# 1.1 s/frame at 2560x1080, so a full 3-minute track is about 3.5 hours. There
+# is no frame budget, so the settings are chosen for how they look and not for
+# how long they take.
+subframes = 16           # temporal supersamples -> true motion blur
+spp = 128                # samples per pixel
+max_steps = 320
+ao_steps = 14
+shadow_steps = 56
+aperture = 0.022
+normal_eps = 0.0014
+
+[render6.preview]
+subframes = 1
+spp = 2
+max_steps = 96
+ao_steps = 0
+shadow_steps = 0
+aperture = 0.0
+normal_eps = 0.004
+
+# Per-object shape parameters. step_scale reduces the march step for fields
+# whose distance estimate is not a true bound (the gyroid especially).
+[render6.objects.duocylinder]
+w_extent = 0.72
+a = 0.72
+b = 0.72
+c = 0.10
+step_scale = 0.92
+
+[render6.objects.clifford]
+w_extent = 0.97
+a = 0.707
+b = 0.26
+c = 0.0
+step_scale = 0.92
+
+[render6.objects.gyroid]
+w_extent = 1.15
+a = 3.1
+b = 0.62
+c = 1.15
+# With the corrected Lipschitz divisor (4*freq) and the persp correction in
+# map(), 0.55 is a finer effective step than the 0.32 this had against the old
+# 2*freq divisor, and it is now guaranteed not to overshoot.
+step_scale = 0.55
+
+[render6.objects.tesseract]
+w_extent = 0.68
+a = 0.68
+b = 0.0
+c = 0.08
+step_scale = 0.95
+
+[render6.objects.metaballs]
+w_extent = 0.96
+a = 0.0
+b = 0.0
+c = 0.0
+k = 0.30
+step_scale = 0.88
+
+# --------------------------------------------------------------------------
+# Phase 8 grade. Read at encode time, never baked into the rendered frames -
+# changing the look must cost minutes, not days.
+# --------------------------------------------------------------------------
+[grade]
+tonemap = "aces"         # rolls highlights off instead of clipping them
+exposure = 0.58
+contrast = 1.16
+pivot = 0.42
+saturation = 1.26
+lift = 0.008
+vignette = 0.22
+bloom_threshold = 0.55
+bloom_strength = 0.26
+bloom_radius = 41.0
+crf = 16
+preset = "slower"
+
+# --------------------------------------------------------------------------
+# Wireframe renderer. Originally the Phase 3 skeleton, kept deliberately ugly
+# so sync bugs would surface cheaply. This section is the polish pass: it is a
+# deliverable in its own right now, not just a probe.
+# --------------------------------------------------------------------------
+[wire]
+subframes = 16           # real temporal supersampling, as in the raymarcher
+gradient_segments = 7    # sub-segments per edge, so w-tint varies ALONG an edge
+line_width_near = 5.2    # px at the near plane; tapers with depth
+line_width_far = 1.5
+vertex_radius = 7.5
+# Sized so the UNFLARED state lands well below the tonemap's shoulder and the
+# flare pushes peaks into bloom. At 2.6 even the median flare reached 1.85
+# after exposure - past where ACES saturates - so 35% of lit pixels were pure
+# white and the w-gradient, the one channel carrying information, was gone.
+core_brightness = 1.15
+depth_fade = 0.62        # how much far edges recede
+camera_distance = 4.2
+scale = 0.95
+w_readout = true
+w_readout_alpha = 0.55
+
+# Discrete changes at structural boundaries, as the brief asks for. These were
+# missing from the wireframe entirely, so a 3-minute render had no sectional
+# identity at all - only the continuous motion varied.
+hue_per_segment = 0.042    # 11 segments -> ~0.6 of a turn across the
+                          # track: real sectional variety, without cycling the
+                          # whole wheel and losing the cool-to-warm identity
+yaw_per_segment = 0.34        # bounded oscillation, not an accumulating step
+pitch_per_segment = 0.12
+
+# Glow and vertex size follow the oscillator displacement - the same damped
+# state that drives the rotation, so a kick flares the frame and rings out.
+# Rotation *rate* alone is a weak read: the eye integrates speed, so an object
+# that merely speeds up on the beat looks smooth rather than struck.
+glow_gain = 1.8
+vertex_gain = 1.10
+# Weights over the xw/yw/zw oscillators. Kick-led on purpose: it is the beat.
+flare_weights = [0.62, 0.24, 0.14]
+
+# Minimum clearance between d_w and the object's own max |w|. The object is
+# normalized to unit 4D radius, so |w| <= 1; as d_w approaches that the
+# projection scale d_w/(d_w-w) runs away - correct 4D perspective, but it
+# throws vertices off-screen. This keeps the inflation dramatic but bounded.
+w_clearance = 0.42
+
+[wire.control]
+# The 3D reference object: a plain cube rotating only in xy, placed in camera
+# space so it holds the same corner regardless of the 4D object's antics. It
+# has to sit well clear of the tesseract, which projects far wider than the
+# raymarched objects do.
+show = true
+scale = 0.26
+x = -2.45
+y = -0.95
