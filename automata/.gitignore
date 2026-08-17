@@ -1,0 +1,10 @@
+# Rendered output and source audio stay out of the repo
+*.mp4
+*.mp3
+*.wav
+*.flac
+
+# Python
+__pycache__/
+*.py[oc]
+.venv/
