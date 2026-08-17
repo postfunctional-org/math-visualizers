@@ -4,6 +4,10 @@
 *.wav
 *.flac
 
+# explainer: rendered scenes and the generated ffmpeg manifest, which holds
+# absolute paths from whichever machine built it
+explainer/build/
+
 # Python
 __pycache__/
 *.py[oc]
