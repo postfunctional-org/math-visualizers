@@ -7,12 +7,17 @@ compete with the field; it never wins.
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-_FDIR = Path("/home/g/Music/_asv/Ronald/fonts")
+# The display faces are not redistributable, so they live outside the repo.
+# Point MATHVIZ_FONTS at a directory holding them to match the rendered videos;
+# without it every lookup lands on the fallback and the pictures still render.
+_FDIR = Path(os.environ.get("MATHVIZ_FONTS",
+                            "~/Music/_asv/Ronald/fonts")).expanduser()
 _STYLED = _FDIR / "styled"
 _FALLBACK = Path("/usr/share/fonts/noto/NotoSans-Regular.ttf")
 _cache: dict = {}

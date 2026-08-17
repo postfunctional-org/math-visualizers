@@ -1,6 +1,7 @@
 """Shared drawing helpers for the explainer: palette, fonts, cells, easing."""
 from __future__ import annotations
 
+import os
 import subprocess
 from pathlib import Path
 
@@ -21,9 +22,14 @@ VIOLET = (150, 96, 232)
 CELL_ON = (240, 238, 250)
 CELL_OFF = (30, 26, 46)
 
-_FDIR = Path("/home/g/Music/_asv/Ronald/fonts")
+# The display faces are not redistributable, so they live outside the repo.
+# Point MATHVIZ_FONTS at a directory holding them to match the rendered videos;
+# without it every lookup lands on the fallback and the scenes still render.
+_FDIR = Path(os.environ.get("MATHVIZ_FONTS",
+                            "~/Music/_asv/Ronald/fonts")).expanduser()
 _STYLED = _FDIR / "styled"
 _MONO = Path("/usr/share/fonts/adobe-source-code-pro/SourceCodePro-Semibold.otf")
+_SANS = Path("/usr/share/fonts/noto/NotoSans-Regular.ttf")
 _cache: dict = {}
 
 
@@ -39,6 +45,8 @@ def font(kind: str, size: int) -> ImageFont.FreeTypeFont:
         if kind == "mono":
             path = _MONO if _MONO.exists() else Path(
                 "/usr/share/fonts/noto/NotoSansMono-Light.ttf")
+        if path is None or not path.exists():
+            path = _SANS
         _cache[key] = ImageFont.truetype(str(path), size)
     return _cache[key]
 

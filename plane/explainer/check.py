@@ -7,6 +7,7 @@
 """
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -19,9 +20,10 @@ TW, TH = 480, 270
 
 
 def _font(size=22):
+    fdir = Path(os.environ.get("MATHVIZ_FONTS",
+                               "~/Music/_asv/Ronald/fonts")).expanduser()
     try:
-        return ImageFont.truetype(
-            "/home/g/Music/_asv/Ronald/fonts/styled/SourceCodePro-Bold.otf", size)
+        return ImageFont.truetype(str(fdir / "styled/SourceCodePro-Bold.otf"), size)
     except OSError:
         return ImageFont.load_default()
 

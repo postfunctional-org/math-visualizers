@@ -8,15 +8,20 @@ sampled finely enough not to round off the corners.
 """
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-_FDIR = Path("/home/g/Music/_asv/Ronald/fonts")
+# See overlay.py: MATHVIZ_FONTS names the directory holding the display faces.
+_FDIR = Path(os.environ.get("MATHVIZ_FONTS",
+                            "~/Music/_asv/Ronald/fonts")).expanduser()
 _STYLED = _FDIR / "styled"
-DEFAULT_FONT = _STYLED / "Montserrat-ExtraBold.ttf"
+_FALLBACK = Path("/usr/share/fonts/noto/NotoSans-Regular.ttf")
+DEFAULT_FONT = (_STYLED / "Montserrat-ExtraBold.ttf"
+                if (_STYLED / "Montserrat-ExtraBold.ttf").exists() else _FALLBACK)
 
 # Suno transcribes the bracketed section tags as if they were sung
 _TAG = re.compile(r"^\s*\[.*\]\s*$")

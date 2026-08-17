@@ -7,6 +7,7 @@ footage it ends on are literally drawn from the same ramp.
 """
 from __future__ import annotations
 
+import os
 import subprocess
 from pathlib import Path
 
@@ -38,8 +39,13 @@ DIM = (146, 142, 174)
 CH = {"r": MAG, "g": GREEN, "b": BLUE}
 GOLD = (255, 206, 92)
 
-_FDIR = Path("/home/g/Music/_asv/Ronald/fonts")
+# See ../overlay.py: MATHVIZ_FONTS names the directory holding the display
+# faces, which are not redistributable and so live outside the repo.
+_FDIR = Path(os.environ.get("MATHVIZ_FONTS",
+                            "~/Music/_asv/Ronald/fonts")).expanduser()
 _STYLED = _FDIR / "styled"
+_SANS = Path("/usr/share/fonts/noto/NotoSans-Regular.ttf")
+_MONO = Path("/usr/share/fonts/noto/NotoSansMono-Regular.ttf")
 _cache: dict = {}
 
 
@@ -54,8 +60,8 @@ def font(kind: str, size: int) -> ImageFont.FreeTypeFont:
             "mono": _STYLED / "SourceCodePro-Bold.otf",
             "monolight": _STYLED / "SourceCodePro-Regular.otf",
         }[kind]
-        if not path.exists() and kind.startswith("mono"):
-            path = Path("/usr/share/fonts/noto/NotoSansMono-Regular.ttf")
+        if not path.exists():
+            path = _MONO if kind.startswith("mono") else _SANS
         _cache[key] = ImageFont.truetype(str(path), size)
     return _cache[key]
 
