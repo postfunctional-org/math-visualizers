@@ -8,11 +8,12 @@ out of those renders rather than written by hand.
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
 
-sys.path.insert(0, "/home/g/code/pretty-graph")
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pretty_graph as pgraph  # noqa: E402
 
 from common import (BG, BLUE, CH, DIM, GOLD, GREEN, H, INK, LIME, MAG, PINK,  # noqa: E402

@@ -18,8 +18,10 @@ import numpy as np
 import scenes
 from common import FPS, Writer
 
-HERE = Path(__file__).parent
-ROOT = Path("/home/g/code/pretty-graph")
+HERE = Path(__file__).resolve().parent
+# Source track and rendered footage are not in the repo (big and regenerable);
+# drop them alongside pretty_graph.py, or re-render with `--preset psyral`.
+ROOT = HERE.parent
 SONG = ROOT / "Psyral.mp3"
 FOOTAGE = ROOT / "Psyral - pretty graph.mp4"
 BUILD = HERE / "build"

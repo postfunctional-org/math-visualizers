@@ -20,8 +20,11 @@ import numpy as np
 import scenes
 from common import FPS, Writer
 
-SONG = Path("/home/g/code/automata_visualizer/wolfram/Bells in the Void.mp3")
-FOOTAGE = Path("/home/g/code/automata_visualizer/wolfram/Bells in the Void - wolfram.mp4")
+# Source track and rendered footage are not in the repo (big and regenerable);
+# drop them in ../wolfram/, or re-render there with wolfram_vis.py.
+WOLFRAM = Path(__file__).resolve().parent.parent / "wolfram"
+SONG = WOLFRAM / "Bells in the Void.mp3"
+FOOTAGE = WOLFRAM / "Bells in the Void - wolfram.mp4"
 BUILD = Path("build")
 AUDIO = Path("audio")
 
