@@ -1,6 +1,6 @@
-# pretty-graph
+# plane
 
-Color the whole plane with a function of `x` and `y`. You give it `f(x, y)`;
+The `pretty_graph` renderer. Color the whole plane with a function of `x` and `y`. You give it `f(x, y)`;
 every pixel gets a color derived from its own coordinates and the function's
 value there. Output is 1920x1080 by default.
 
@@ -43,7 +43,7 @@ reproduces the video exactly.
 | **Celtic Screams** | `bandlines` / `bloom` / `suite` | the first three: stripes, angular harmonics, five crossfaded geometries |
 | **explainer** | - | 2:26 narrated, ending on the Psyral footage |
 
-Every render is screened with `automata_visualizer/wolfram/flashcheck.py`;
+Every render is screened with `automata/wolfram/flashcheck.py`;
 all pass, the worst at 1 flash in any second against a limit of 3.
 
 ## Giving it a function
@@ -124,7 +124,7 @@ the numbers into spectral shape, which is what actually varies moment to
 moment. A little loudness is mixed back in so quiet passages still read as
 quiet, and `--smooth` applies a fast-attack slow-release envelope so the
 picture does not strobe between frames. The approach is lifted from
-`automata_visualizer/wolfram`, which uses the same bands as rule bits.
+`automata/wolfram`, which uses the same bands as rule bits.
 
 **Moving through the track.** `t` runs from `0` at the first frame to `1` at
 the last, so an expression can develop over the length of a song rather than

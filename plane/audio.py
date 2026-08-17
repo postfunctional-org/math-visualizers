@@ -4,7 +4,7 @@ One STFT frame per video frame, so band values line up with the picture
 exactly. Decoding goes through ffmpeg, so anything ffmpeg reads works and
 the only Python dependency is numpy.
 
-The normalization follows automata_visualizer/wolfram: absolute band energy
+The normalization follows automata/wolfram: absolute band energy
 is dominated by overall loudness, so every band would rise and fall together
 and the picture would just track the volume envelope. Grading each band
 against the frame's own mean turns the numbers into spectral *shape*, which

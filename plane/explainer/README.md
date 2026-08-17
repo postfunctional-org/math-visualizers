@@ -98,7 +98,7 @@ scene was making. One shared scale across all bands is what the claim means.
 
 `check.py` covers all four: `sheet`/`scan` for contact sheets, `audio` for
 per-window RMS, `streams` for video *and* audio durations separately. Flash
-safety is `automata_visualizer/wolfram/flashcheck.py`.
+safety is `automata/wolfram/flashcheck.py`.
 
 Current numbers: 6 transitions ≥ 0.10, peak 1 flash in any second (limit 3),
 largest single-frame step 0.030, PASS. Narration sits ~19 dB above the bed in

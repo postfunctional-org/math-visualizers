@@ -1,4 +1,4 @@
-# automata_visualizer
+# automata
 
 Music visualizers built on cellular automata, where the **rule the automaton is
 running is derived from the spectrum**. Four experiments, each a self-contained
