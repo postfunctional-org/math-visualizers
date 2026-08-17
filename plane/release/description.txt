@@ -1,0 +1,40 @@
+Every pixel in this video is the same equation, asked a different question.
+
+No 3D, no compositing, no keyframes. A function takes a pixel's two
+coordinates and returns a color, that's it - and then the music is dropped
+into the function as a variable, so the arithmetic itself reacts to the track.
+The last 30 seconds are the result running on its own.
+
+0:00 One equation, every pixel
+0:14 How a coordinate becomes a color
+0:39 Change the equation, change everything
+0:58 Turning sound into numbers
+1:14 Putting the music inside the equation
+1:39 Adding time
+1:50 The result
+
+---
+
+HOW IT WORKS
+
+Each frame is a Fourier transform of that moment of audio, split into eight
+frequency bands, each becoming a number between 0 and 1. Those numbers go
+straight into the equation as coefficients - bass on one term, treble on
+another - so the picture moves with the music because the music is inside the
+arithmetic.
+
+The one decision everything rests on: a band is measured against the rest of
+the spectrum in the same frame, not against silence. Absolute band energy is
+dominated by loudness, so every band rises and falls together and all you've
+drawn is the volume knob. Measured over a real track, mean correlation between
+bands is -0.06 graded against the frame and +0.32 graded against silence.
+
+Written in Python with numpy and Pillow, ffmpeg for audio and video. Every
+field on screen is rendered by the real tool at the real coordinates - the
+numbers quoted in the explanation are read back out of the render rather than
+typed in.
+
+Screened for photosensitive-flash safety: 6 opposing luminance transitions in
+2.5 minutes, peak 1 in any one second, against a limit of 3.
+
+#generativeart #creativecoding #mathart #musicvisualizer #python

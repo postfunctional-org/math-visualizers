@@ -1,0 +1,4 @@
+generative art, creative coding, math art, music visualizer, procedural art,
+python, numpy, shader art, demoscene, fourier transform, fft, audio reactive,
+algorithmic art, code art, visual music, kaleidoscope, domain warping,
+mathematical animation, pixel art math, music video
