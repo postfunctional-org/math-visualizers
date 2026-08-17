@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[oc]
+.venv/
+venv/
+*.egg-info/
+
+# Editors and desktop cruft
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Local scratch that is not part of the project
+resume
+scratch/
+
+# Media policy is per project, because the three differ on purpose:
+# see automata/.gitignore, fourd/.gitignore, plane/.gitignore.
