@@ -1,0 +1,140 @@
+EXPLAINER VIDEO — REUSABLE PROMPT
+=================================
+Fill in the ALL-CAPS placeholders and hand the whole file to a coding agent.
+Everything below the brief is the recipe that worked; keep it as-is unless you
+have a reason not to.
+
+
+------------------------------------------------------------------ THE BRIEF
+
+Make a ~2 minute narrated explainer video about SUBJECT, living in
+PROJECT_DIR/explainer/.
+
+  SUBJECT ............ e.g. "Wolfram elementary cellular automata, and how I
+                       drove them from audio via FFT"
+  SOURCE CODE ........ PATH — the real implementation. The video must describe
+                       what this code ACTUALLY does, not a plausible version.
+  CLOSING FOOTAGE .... PATH — the finished artefact the video ends on
+  MUSIC .............. PATH — used as a quiet bed and for the finale
+  IDEAS TO LAND ...... 1. WHAT THE THING IS (one concrete image)
+                       2. HOW THE MECHANISM WORKS (the core, give it the most
+                          time — roughly a quarter of the runtime)
+                       3. VARIATIONS (2-4 examples showing range)
+                       4. THE OTHER HALF (the second system being connected)
+                       5. THE LINK (how 3 and 4 join — the payoff)
+                       6. THE RESULT (transition into the real footage)
+  VOICE .............. OpenAI TTS, model gpt-4o-mini-tts, voice "cedar",
+                       $OPENAI_API_KEY is in the environment
+  FONTS .............. ~/Music/_asv/Ronald/fonts (+ fonts/styled), plus system
+                       fonts; a mono face for numbers/bits reads much better
+  PALETTE ............ take it from the source project so the explainer and the
+                       footage it ends on look like one piece
+
+
+------------------------------------------------------------------ STRUCTURE
+
+Aim for ~90 s of narration; with a title, pauses, the finale and an end card
+that lands near 2 minutes.
+
+  title card         ~5 s    no narration
+  hook               ~8 s    one concrete image, no theory yet
+  mechanism         ~24 s    the heart; break into 3-4 timed phases
+  variations        ~16 s
+  the other half    ~14 s
+  the link          ~24 s    the payoff — allow room to explain caveats
+  the result        ~14 s    animate the transition INTO the real footage
+  finale            ~30 s    the artefact, full music
+  end card           ~4 s
+
+
+---------------------------------------------------------------- HOW TO BUILD
+
+1. narration.py — generate the script section by section into audio/NAME.mp3,
+   cache them (never regenerate unless the text changed or --force), and write
+   audio/durations.json. Pass an `instructions` field to shape delivery, e.g.
+   "Warm, curious, unhurried science-documentary narration. Let the short
+   sentences land; small pause before a reveal. Never breathless."
+
+2. GENERATE NARRATION FIRST, THEN BUILD EACH SCENE TO ITS MEASURED LENGTH.
+   Do not guess timings and cut audio to fit. Nothing drifts this way and no
+   scene has to be padded.
+
+3. common.py — palette, cached fonts, text drawing with alpha, easing, an
+   RGB-block compositor, and a Writer that pipes raw frames to ffmpeg.
+   Draw with numpy where possible and use PIL only for text; expanding a cell
+   grid with np.kron and pasting once is far faster than per-element drawing.
+
+4. scenes.py — one function per scene, signature (writer, duration, fps, ...),
+   with internal phase boundaries in seconds tuned to the narration.
+
+5. build.py — render each scene to build/NAME.mp4, cut the finale clip, concat,
+   then mux audio. Support --mux-only and rebuilding a single scene: full
+   re-renders while iterating on one shot waste enormous time.
+
+6. Audio mux: each narration mp3 delayed with adelay to its scene start (plus
+   ~0.25 s lead), over a music bed at ~0.09, with the finale crossfaded in.
+
+
+-------------------------------------------------- MISTAKES ALREADY MADE HERE
+Each of these cost real time. Do not rediscover them.
+
+* amix=duration=first TRUNCATES THE WHOLE MIX to the first input's end. With a
+  delayed narration segment first, the audio silently ended at 12 s on a 122 s
+  video. Use duration=longest. Nothing visual reveals this — verify by
+  measuring per-second RMS across the finished file.
+
+* COMPOSITING MUST BLEND WITH THE CANVAS, not toward the background. Fading a
+  source toward BG and pasting it erases whatever is underneath. Harmless until
+  two layers overlap, then one silently wipes the other out. Use
+  Image.blend(dst_region, src, alpha).
+
+* LETTER-SPACED TEXT MUST HONOUR ITS ANCHOR. A hand-rolled spacing loop that
+  handles only centre anchoring makes right-anchored labels run rightwards from
+  their anchor and collide with whatever is beside them.
+
+* DO NOT COUPLE THE FINALE'S LENGTH TO THE NARRATION'S. Cutting the finale at
+  whatever position a continuous music bed has reached is elegant but means
+  every second added to the script is taken off the ending. The bed is
+  inaudible at 0.09 — crossfade it out and bring the finale in from its own
+  offset. Cut footage and finale audio from the SAME offset so they stay in
+  sync with each other.
+
+* VERIFY EVERY CLAIM AGAINST THE SOURCE. This video initially said "seven
+  bands" because that convention was copied from a sibling project instead of
+  the one being explained, which uses six — and it displayed parameter values
+  the real tool can never produce. Read the implementation, and assert the
+  animation can only produce states the real thing can.
+
+* MEASURE THE ALGORITHM, DO NOT ASSUME IT. A rule chosen for a scene because it
+  is famous turned out to be structurally unable to spread under that scene's
+  boundary condition, so the visual collapsed. Run the candidates, measure
+  reach/fill/density, and pick from results.
+
+* KEEP COLOUR SEMANTICS CLEAN. Reserve accent colours for annotation
+  (highlights, arrows, labels). Anything representing a STATE must use the
+  state colours, or viewers read the accent as a third state.
+
+
+-------------------------------------------------------------- VERIFY, ALWAYS
+Do not report done without these.
+
+  - Contact sheets: sample frames across the whole timeline and LOOK at them.
+    Sample within each scene too; a scene can be broken for half its length.
+  - Audio: decode to mono and print per-window RMS. Confirm narration lands in
+    every expected window, the bed is quiet, the finale is loud, and the fade
+    reaches silence.
+  - Flash safety: run PROJECT_DIR/wolfram/flashcheck.py on the result. Counts
+    opposing luminance transitions properly; ad-hoc metrics overstate this
+    badly. Getting visually close to busy content is what causes failures.
+  - Durations: check the muxed file's video AND audio stream lengths. They can
+    differ.
+
+
+------------------------------------------------------------------- STYLE
+  - Short sentences. Let one idea land per line.
+  - Say the number, show the number: put on screen what is being said.
+  - Animate the transition into the real footage rather than hard-cutting, so
+    the explanation and the artefact feel continuous.
+  - Do not hard-cut between two visually busy clips for "variety" — it reads as
+    a jolt. One continuous clip, fading out, is better.
+  - End: fade the footage to black, fade the music under the end card.
