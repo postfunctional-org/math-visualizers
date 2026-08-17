@@ -1,0 +1,10 @@
+numpy
+scipy
+librosa
+soundfile
+matplotlib
+opencv-python-headless
+tqdm
+cupy-cuda13x
+torch
+demucs
