@@ -1,0 +1,8 @@
+{
+ "01_hook": "Every point on this screen knows two numbers. Where it is. Hand those two numbers to an equation, and let the answer be a color.",
+ "02_mechanism": "Take one pixel. It has an x, and a y. Here, x is one hundred. Y is fifty. The equation says: add them. One hundred and fifty. Now that answer becomes a color. One fifty for red. Twice it for green. Three times for blue. Each one wrapping around at two hundred and fifty five. That is one color, for one point. Do it for two million points, and the equation has drawn itself.",
+ "03_variations": "Change the equation, and you change everything. Multiply instead of add. Measure the distance from the center. Fold an angle into it, and the rings become a spiral. None of this is drawn. It is arithmetic, evaluated everywhere at once.",
+ "04_sound": "Now the other half. A Fourier transform takes a slice of sound, and reports how much of each frequency is in it. Split that into eight bands, bass to treble. Each band is one number, between zero and one, thirty times a second.",
+ "05_link": "Here is the link. Those are just numbers. So put them in the equation. Let the low bands set the coefficient on x, and the high bands set the coefficient on y. The picture moves with the music, because the music is inside the arithmetic. One detail earns its keep. Each band is graded against the rest of the spectrum in that same frame. Measure it against silence instead, and every band rises together, and all you have drawn is the volume.",
+ "06_result": "One more variable. How far through the song we are. Zero at the start. One at the end. Feed that in, and the picture stops merely reacting. It starts to develop."
+}
