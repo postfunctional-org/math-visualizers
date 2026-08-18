@@ -1,115 +1,95 @@
 # wolframvox
 
-A genuinely three-dimensional Wolfram automaton, driven by music.
+A fully three-dimensional Wolfram automaton driven by music. A cube of cells,
+each with 26 neighbours, stepping in place.
 
+```bash
+uv run wolframvox.py "your track.mp3" -o out.mp4
 ```
-uv run wolframvox.py "Neon Cathedral.mp3" -o out.mp4
+
+Needs an NVIDIA GPU reachable through headless EGL. The script clears `DISPLAY`
+so moderngl doesn't take the GLX path and land on the display GPU.
+
+This is the slowest project in the repo: roughly 3 fps at 1080p with 2x
+supersampling, so a full track runs about 40 minutes. Every ray traverses
+hundreds of voxels and hits many of them.
+
+## How it differs from `../wolfram3d`
+
+That project stacks a 2D automaton's history into cubic shells, so the third
+axis is time and you're looking at a record of the past. This one is a real 3D
+automaton. Time is animation, so you're looking at a single living object.
+
+If you want travelling waves rather than growing blobs, use
+[`../cyclic3d`](../cyclic3d) instead. Amorphous growth is what this rule family
+does, however you tune it.
+
+## Read this before rendering something you'll publish
+
+Getting the camera close to the object is a photosensitivity problem, and it
+isn't obvious from a distant test render. From far away the object is small and
+the black background dilutes its flicker, so an orbit render measures zero
+qualifying flashes. Fill the frame and the automaton's own frame-to-frame churn
+becomes full-frame flashing. The first close render here measured **28 flashes
+per second against a limit of 3**, with a half-scale luminance jump inside a
+single frame.
+
+The shipped defaults measure 2 flashes per second with a largest single-frame
+step of 0.028 to 0.068. Three flags hold that down, and if you change any of
+them you need to re-run `flashcheck.py`:
+
+- `--glow-slew` caps how fast exposure may change per frame. Onset flux is a
+  per-frame spike, and that term alone produced single-frame brightness jumps.
+- `--dive-period` sets how slowly the camera moves. Less motion per frame is
+  less change per frame, and unlike blurring it costs no detail.
+- `--persist` blends consecutive frames a little. Exposure limiting can't touch
+  brightness changes that come from the geometry itself. Too much smears away
+  the voxel detail, so it's deliberately low.
+
+`--dive-min`, the closest approach radius, matters for the same reason.
+
+```bash
+cd ../wolfram && uv run flashcheck.py ../wolframvox/out.mp4
 ```
 
-Needs an NVIDIA GPU reachable through headless EGL (the script clears `DISPLAY`
-so moderngl doesn't take the GLX path and land on the display GPU).
+This is the one project here where the margin isn't large.
 
-## What makes this different from `../wolfram3d`
+## Camera
 
-That project stacks a **2D** automaton's history into cubic shells — 3D geometry
-over 2D dynamics, where the third axis is time. This one is a real 3D cellular
-automaton: a cube of cells, each with 26 neighbours, stepping in place. Time is
-animation rather than depth, so you are looking at one living object rather than
-a record of its past.
+`--camera` changes the result more than any shading parameter.
 
-## How it works
+- `dive` is the default. It sweeps between a far and a close orbit with loudness
+  pulling it inward, biased toward the close end. It stops short of entering the
+  material.
+- `close` is a fixed orbit at roughly a third the default radius. The object
+  fills the frame and individual voxel structure reads clearly.
+- `orbit` circles from outside. Safe and unexciting: the object is small in
+  frame and most of the picture is black.
+- `inside` sits near the centre looking outward. Cavernous, all slabs and
+  planes, but it stops reading as an automaton and the shading goes flat because
+  it's tuned for an exterior view.
 
-**Rule family.** With 27 possible neighbour counts an arbitrary outer-totalistic
-rule is one of 2^54, and essentially all of them are dead or solid. The
-tractable family — and the one 3D-life rules are conventionally written in — is
-*range* rules: survive on Sl..Su live neighbours, born on Bl..Bu. Four small
-integers instead of 54 bits.
+## Tuning
 
-Ranges are kept narrow (`--max-birth-width`, `--max-surv-width`). Density alone
-does not select for structure: a wide survival range like `S9-11/B4` produces a
-featureless blob at any density, and the conventional 3D-life rules are all
-tight.
+`--dens-target` is the live fraction the chosen rule will produce on the next
+step, and `--dens-swing` is how far the audio moves it. `--dens-ceiling` and
+`--dens-floor` bound a guard band around the target; leaving it triggers a new
+rule search.
 
-**Control.** The regulator from the 2D project carries over. Langton's lambda
-weights each neighbour count by how many neighbourhoods produce it, which is
-right only for maximum-entropy configurations; these patterns are sparse. So
-lambda is weighted by the neighbourhood histogram the automaton actually
-exhibits — built on the GPU during the counting pass — which makes it exactly
-the live fraction the rule will produce next step.
+Rules are range rules: survive on Sl..Su live neighbours, born on Bl..Bu. Keep
+the ranges narrow. `--max-birth-width` and `--max-surv-width` enforce that, and
+they matter more than density does. A wide survival range like `S9-11/B4`
+produces a featureless blob at any density, and the conventional 3D-life rules
+are all tight.
 
-Because the whole (Sl,Su,Bl,Bu) family is small, the rule isn't *projected*
-toward a target as in 2D: every candidate is evaluated at once with two
-cumulative sums and the best is taken. Measured against the simulation, the
-prediction is exact (correlation 1.000, mean absolute error 0.00000) and the
-search hits the requested density to within 0.0001.
+Colour is cell age rather than birth time, because turnover is fast enough that
+colouring by birth makes every frame monochrome. Ages cluster at 1 to 4, so
+`--age-shift` moves along a logarithmic ramp; a linear shift would be invisible.
 
-**Two targets, deliberately.** The audio sets an absolute density target;
-a slew limit bounds how fast that target may *move*, because lambda_eff is a
-one-step prediction and demanding a tenfold drop in one frame is a request for a
-single-frame collapse. The guard band that decides when to re-choose the rule
-stays pinned to the **absolute** target, not the slewed one — deriving it from
-the slewed value lets the band chase a runaway upward, and it never trips. That
-one mistake was the difference between density oscillating 0.045%–28% and
-holding 0.7%–1.9%.
-
-**Colour is cell age**, not birth time. Turnover is fast, so nearly every live
-cell was born within the last few steps and colouring by birth makes each frame
-monochrome. Age separates the stable structures from the churning surface. Ages
-cluster at 1–4, so the ramp offset is logarithmic — a linear shift is invisible.
-
-**Brightness follows the audio**, not just colour. An earlier version let the
-audio set only the palette index, which left the whole track at one luminance —
-a 16-39 range where the sibling projects span 16-115. `--glow` is modulated by
-rms, onset flux, beats and drops.
-
-**Seeding fills the volume.** A blob at the centre can only ever grow a ball:
-the rule is isotropic, so the result is a fuzzy sphere no matter which rule
-runs. Filling the volume lets structure form everywhere at once.
-
-**Rendering** is Amanatides–Woo voxel traversal (DDA): it steps exactly one cell
-at a time and reports which face was crossed, so cube normals are exact and
-free. Emission accumulates front-to-back with per-hit opacity — `--alpha` high
-reads as a surface, low as a cloud. Two compute passes per frame: one counts
-neighbours and builds the histogram, one applies the rule.
-
-**Camera.** `--camera` picks how the volume is viewed, and it changes the result
-more than any shading parameter:
-
-- `orbit` — outside, circling. Safe, but the object is small in frame and most
-  of the picture is black.
-- `close` — the same orbit at roughly a third the radius. The object fills the
-  frame and individual voxel structure reads clearly.
-- `inside` — sits near the centre looking outward. A genuinely different,
-  cavernous look, all slabs and planes, but it stops reading as *the automaton*
-  and the shading (tuned for an exterior view) goes flat.
-- `dive` — the default. Sweeps between a far and a close orbit, loudness pulling
-  it inward, biased toward the close end since the far end is the least
-  interesting place to dwell. It stops short of entering the material: a fixed
-  interior position mostly stares down a void anyway (at ~1.4% density the mean
-  free path is roughly 70 voxels against a 144 grid), and penetrating strobes
-  badly — see below.
-
-**Getting close is a photosensitivity problem, and that was not obvious.** From
-a distance the object is small and the black background dilutes its flicker; the
-orbit render measures zero qualifying flashes. Fill the frame and the
-automaton's own frame-to-frame churn *becomes* full-frame flashing. The first
-dive measured **28 flashes per second against a limit of 3**, with a half-scale
-luminance jump in a single frame. Three things fixed it, in order of effect:
-
-- **Slew-limit the exposure** (`--glow-slew`). `flux` is a per-frame onset
-  spike, so that term alone produced single-frame brightness jumps.
-- **Slow the camera** (`--dive-period` 44s). Less motion per frame is less
-  change per frame, and unlike blurring it costs no detail — this is what let
-  persistence come back down.
-- **Frame persistence** (`--persist`). Exposure limiting cannot touch
-  brightness changes that come from the geometry itself. A little blending
-  damps those at the source; too much smears away the detail the AO work
-  existed to reveal, so it is deliberately low.
-
-Final: 2 flashes/sec, largest single-frame step 0.028–0.068, against 28/sec and
-0.504 for the first attempt. **Re-run `flashcheck.py` after changing
-`--dive-min`, `--dive-period`, `--glow-slew` or `--persist`** — this render is
-the only one in the collection where the margin is not enormous.
+`--alpha` high reads as a surface, low as a cloud. `--ao` is occlusion strength.
+`--seed-density` is how much of the volume gets filled at seeding, and it should
+stay high enough to fill it: a blob at the centre can only grow a ball, since the
+rule is isotropic.
 
 ## Options
 
@@ -139,12 +119,9 @@ the only one in the collection where the margin is not enormous.
 
 ## Notes
 
-- Renders at roughly 3 fps at 1080p with 2x supersampling — a full track is
-  ~40 minutes, considerably slower than `wolfram3d`, because a full volume means
-  every ray traverses hundreds of voxels and hits many of them.
-- Re-seeding must preserve the ages of cells already alive. Writing the age
-  texture wholesale resets every cell to age 1, which flattens the age field to
-  a constant and silently turns every frame monochrome.
-- Symmetry is optional here (`--asymmetric` is off by default, so seeds are
-  mirrored into eight octants), but unlike the 2D projects the organic
-  asymmetric look is arguably the better one for a solid object.
+Seeds are mirrored into eight octants by default; `--asymmetric` turns that off.
+Unlike the 2D projects, the asymmetric look is arguably the better one here,
+since a solid object doesn't need symmetry to read as designed.
+
+Rendering is Amanatides-Woo voxel traversal, which steps one cell at a time and
+reports which face was crossed, so cube normals come out exact and free.

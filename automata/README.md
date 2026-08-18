@@ -1,42 +1,81 @@
 # automata
 
-Music visualizers built on cellular automata, where the **rule the automaton is
-running is derived from the spectrum**. Four experiments, each a self-contained
-`uv` project, in the order they were built.
+Four music visualizers built on cellular automata. In all of them the audio
+picks the rule the automaton is running, so the music changes the law the cells
+obey rather than the colors they get drawn in.
 
-| | what it is | |
-|---|---|---|
-| [`wolfram/`](wolfram) | 1D elementary automaton, radiating as an 8-fold mandala or a perspective flythrough | CPU, ~25 fps at 1080p |
-| [`wolfram3d/`](wolfram3d) | 2D Life-like automaton, history stacked into nested cubic shells | GPU raymarch, ~18 fps |
-| [`wolframvox/`](wolframvox) | a genuinely 3D automaton — 26 neighbours, stepping in place | GPU compute + DDA, ~3 fps |
-| [`cyclic3d/`](cyclic3d) | 3D excitable medium — scroll waves instead of blobs | GPU compute + DDA |
+Each one is a self-contained [uv](https://docs.astral.sh/uv/) project. Install
+uv, then work from inside whichever directory you want:
 
-Each directory has its own README with the design and the mistakes worth
-knowing about. `wolfram/flashcheck.py` screens any rendered file for
-photosensitive-flash risk and is shared across all of them.
+```bash
+cd wolfram
+uv run wolfram_vis.py "your track.mp3" -o out.mp4
+```
 
-## The thread running through them
+uv reads the `pyproject.toml` there and builds the environment on first run, so
+there's nothing to install by hand.
 
-**The rule is the spectrum.** In 1D, seven FFT bands each own one bit of the
-8-bit Wolfram rule number. In 2D they drive the birth counts of a Life-like
-`B/S` rule. In 3D they set the bounds of a range rule. Bands are always graded
-against the frame's own mean rather than absolute level — absolute band energy
-is dominated by loudness, so every bit would flip together and the rule would
-just track the volume envelope.
+## Which one to use
 
-**Most rules are not worth watching, and the fix does not generalise.** In 1D,
-pinning two bits (`000→0` so vacuum stays empty, `111→0` so solid blocks do not
-grow) leaves a 64-rule family that is almost entirely interesting, and the audio
-can pick freely within it. No such family exists in 2D or 3D, so those projects
-regulate instead — see `wolfram3d`'s effective-lambda note, which is the most
-transferable idea here.
+| | what you see | hardware | speed at 1080p |
+|---|---|---|---|
+| [`wolfram/`](wolfram) | a 1D automaton radiating as an 8-fold mandala, or a flythrough down a corridor | CPU | ~25 fps |
+| [`wolfram3d/`](wolfram3d) | a 2D Life-like automaton with its history stacked into nested cubic shells | NVIDIA GPU | ~18 fps |
+| [`wolframvox/`](wolframvox) | a fully 3D automaton: a cube of cells with 26 neighbours each, stepping in place | NVIDIA GPU | ~3 fps |
+| [`cyclic3d/`](cyclic3d) | a 3D excitable medium, which gives you travelling waves and scroll spirals instead of blobs | NVIDIA GPU | ~3 fps |
 
-**Geometry that matches the automaton's light cone.** The 1D mandala maps
-generation age to a square ring `max(|dy|,|dx|)`; `wolfram3d` maps it to a cubic
-shell `max(|x|,|y|,|z|)`. A Moore neighbourhood spreads exactly one cell per
-generation in the Chebyshev metric and those rings and shells grow one cell per
-frame, so the pattern fills the frame by construction rather than by tuning.
+Start with `wolfram/`. It's the only one that runs without a GPU, it renders
+roughly eight times faster than the voxel projects, and the mandala reads
+clearly at any size.
 
-**Every claim in these READMEs was measured**, usually after being wrong first.
-The commit messages carry the failures, which are generally more useful than the
-final settings.
+The three GPU projects need an NVIDIA card reachable through headless EGL. Each
+script clears `DISPLAY` before creating its context; without that, moderngl
+takes the GLX path and either picks the display GPU or fails outright. If you
+get a context error, that's the first thing to check.
+
+Between the two voxel projects, `wolframvox/` gives you a solid object that
+grows and churns, and `cyclic3d/` gives you fronts moving through a medium.
+`cyclic3d/` is the easier one to get a good result from, because every setting
+in its range produces waves, while `wolframvox/` has to search for a rule worth
+watching and regulate it once it finds one.
+
+## What the audio actually drives
+
+The FFT bands become the rule, in whatever form that project's automaton takes.
+In `wolfram/` six bands each own one bit of the 8-bit rule number, the two outer
+bits being pinned. In `wolfram3d/` seven bands set the birth counts of a
+Life-like `B/S` rule. In `wolframvox/` and `cyclic3d/` they set the bounds of a
+range rule and the parameters of the medium.
+
+Bands are graded against the current frame's own spectral mean, not against an
+absolute level. This matters if you're changing the analysis: absolute band
+energy is dominated by loudness, so thresholding it directly makes every band
+cross at once, all the rule bits flip together, and the picture degenerates into
+a volume meter.
+
+Rule changes only commit on a beat, after a minimum hold, and are forced after a
+maximum one. Every project exposes this as `--min-hold` / `--max-hold`, and
+raising them is the single most effective change if the output feels frantic:
+each rule gets long enough to show what it does.
+
+## Checking a render before you publish it
+
+`wolfram/flashcheck.py` screens a finished file for photosensitive-flash risk
+and is shared by all four projects:
+
+```bash
+cd wolfram
+uv run flashcheck.py out.mp4
+```
+
+It counts flashes the way the guidance defines them, a pair of opposing changes
+in relative luminance of at least 10% with the darker state below 0.80, and
+reports the worst one-second window against the limit of three. It exits
+non-zero if any file is over.
+
+It reads frame-average luminance, so treat it as a whole-frame proxy: a small
+element strobing against a still background gets under-reported, while
+full-frame changes are measured about right. Red-flash is not covered.
+
+`wolframvox/` is the one project here where the margin is not large, and its
+README lists the flags to re-check after changing.

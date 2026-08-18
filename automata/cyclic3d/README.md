@@ -1,96 +1,95 @@
 # cyclic3d
 
-A 3D excitable medium as a music visualizer — waves instead of blobs.
+A 3D excitable medium as a music visualizer. You get travelling wavefronts and
+rotating scroll spirals rather than the growing blobs the Life-like projects
+produce.
 
+```bash
+uv run cyclic3d.py "your track.mp3" -o out.mp4
 ```
-uv run cyclic3d.py "Neon Cathedral.mp3" -o out.mp4
-```
 
-Needs an NVIDIA GPU reachable through headless EGL.
+Needs an NVIDIA GPU reachable through headless EGL. Around 3 fps at 1080p with
+2x supersampling.
 
-## Why not another outer-totalistic automaton
+## Why pick this over `../wolframvox`
 
-[`../wolframvox`](../wolframvox) runs a genuinely 3D Life-like automaton and,
-however it is tuned, produces amorphous growth. That is not a tuning failure.
-With 26 neighbours the live-count distribution is sharply peaked, so a range
-threshold behaves like a smooth density filter and growth comes out isotropic
-almost regardless of the rule. Blobs are what the family does.
+It's the easier of the two voxel projects to get a good result from. The whole
+parameter region produces waves, so there's no rare island of interesting rules
+to search for and nothing that can run away. Refractoriness bounds the excited
+fraction on its own, which removes the density servo and the rule search that
+`wolframvox` needs.
 
-Measured on `wolframvox`: over 150 steps the live count held constant to within
-1.5% and the pattern's radius stayed pinned at the seed boundary. The object was
-a cube of statistically uniform noise — partly because the density regulator was
-holding it there, and partly because the seed was a cube.
+It also gives onsets somewhere obvious to go. Each transient nucleates a wave
+source, so a drum hit becomes a front expanding through the volume for seconds
+afterwards.
 
 ## The model
 
-Greenberg–Hastings. Each cell is at **rest**, **excited**, or somewhere in a
-**refractory** recovery. A resting cell fires when at least `--threshold` of its
-26 neighbours are excited; every other cell walks one step further through its
-refractory states and eventually returns to rest.
+Greenberg-Hastings. Every cell is at rest, excited, or somewhere in a refractory
+recovery. A resting cell fires when at least `--threshold` of its 26 neighbours
+are excited. Every other cell walks one step further through its refractory
+states and eventually returns to rest.
 
-The refractory tail is the whole point. It stops excitation propagating back
-into where it came from, so activity travels as a *front* rather than filling
-space. Fronts collide and annihilate, and where one breaks against a refractory
-region it curls into a rotating scroll wave.
+The refractory tail is what makes this work: it stops excitation propagating back
+into where it came from, so activity travels as a front instead of filling space.
+Fronts collide and annihilate, and where one breaks against a refractory region
+it curls into a scroll wave.
 
-Three consequences make this a better fit for music:
+Colour is state directly. The front is hot and comparatively opaque, the tail
+cools along the palette and fades, and cells at rest are invisible.
 
-- **Self-limiting.** Refractoriness bounds the excited fraction, so there is no
-  density servo, no lambda search, and nothing to run away — which is most of
-  the machinery the two Life-like projects needed.
-- **Robust.** The whole parameter region produces waves. There is no rare island
-  of interesting rules to search for.
-- **Onsets have somewhere obvious to go.** Each transient nucleates a wave
-  source, so a drum hit is literally a front expanding through the volume for
-  seconds afterwards. The structure is *generated* by the music rather than
-  tinted by it.
+## The firing threshold is narrow, so set it carefully
 
-**Nucleating spirals, not just rings.** A plain excited blob emits a spherical
-front. Pairing it with a refractory patch on one side blocks the front in that
-direction, and a broken front is what curls into a scroll — so sparks are
-seeded as an excited ball with a refractory half.
-
-**State is colour.** The front is hot and comparatively opaque; the tail cools
-along the palette and fades with `(1-phase)^gamma`; rest is invisible. Nothing
-extra needs storing.
-
-**The propagation window is narrow, and it was measured.** Sweeping the firing
-threshold with refractory 6 and three sparks, over 120 steps:
+`--thresh-lo` and `--thresh-hi` bound the range the audio moves through, and the
+usable window is only about one unit wide. Sweeping the threshold with refractory
+6 and three sparks, over 120 steps:
 
 | threshold | active at step 120 | |
 |---|---|---|
-| 1–2 | 0.000% | everything fires at once, all goes refractory together, dies |
+| 1-2 | 0.000% | everything fires at once, all goes refractory together, dies |
 | **3** | **87.4%** | sustains, saturating |
 | **4** | **27.9%** | sustains, porous |
-| 5–8 | 0.000% | a front cannot propagate at all |
+| 5-8 | 0.000% | a front cannot propagate at all |
 
-Only 3 and 4 sustain waves. An earlier default of 3–7 spent most of a track in
-the dead zone, and the render came out almost entirely empty — long stretches at
-0.04% active with nothing but a few isolated sparks. The mapping is also
-inverted, since a *lower* threshold propagates more readily: loud and bright
-gives the denser medium.
+Only 3 and 4 sustain waves. A range of 3 to 7 spends most of a track in the dead
+zone and renders almost entirely empty, long stretches at 0.04% active with a few
+isolated sparks. The defaults of 3 and 4.4 sit inside the window on purpose.
 
-**The audio sets the medium's three parameters** — firing threshold, refractory
-length, excited width — held between commits, because changing the state count
-reinterprets every cell's phase at once and wants to land on a musical boundary.
+The mapping is inverted, because a lower threshold propagates more readily. Loud
+and bright gives you the denser medium.
 
-## Making it visible
+## Seeing inside it
 
-This took the most work and is the least obvious part.
+A saturated medium is opaque from every angle. Active fraction reaches 90% or
+more, and with around 80 refractory voxels along a ray even an alpha of 0.045
+compounds into a solid wall, so the volume reads as a block with the wave pattern
+painted on its outside face.
 
-A saturated medium is **opaque from every angle**. Active fraction reaches 90%+,
-and with ~80 refractory voxels along a ray even an alpha of 0.045 compounds into
-a solid wall — so the volume reads as a block and all you see is the (admittedly
-beautiful) wave pattern painted on its outside face. Two things fix it:
+Two things open it up, and you want both:
 
-- The refractory tail is rendered nearly invisible (`--alpha-tail` 0.004) and the
-  front is drawn at low alpha over many hits, so fronts glow through each other
-  and depth reads.
-- `--cutaway` carves one octant out of the cube. For a medium that fills its
-  volume this is the only way to see the scroll waves inside it.
+`--cutaway` carves one octant out of the cube. For a medium that fills its volume
+this is the only way to see the scroll waves inside. It defaults to 0.5; set it
+to 0 to disable.
 
-Rendering is Amanatides–Woo voxel traversal, which steps one cell at a time and
-reports the face crossed, so cube normals are exact and free.
+`--alpha-tail` keeps the refractory tail nearly invisible at 0.004, while the
+front is drawn at low alpha over many hits, so fronts glow through each other and
+depth reads.
+
+## Tuning
+
+`--refr-lo` and `--refr-hi` set the refractory length range, which is what
+decides wave spacing. Keep `--refr-hi` short enough that the medium stays porous:
+if wave spacing is shorter than the refractory length the tails overlap and the
+volume never rests.
+
+`--seed-sparks` and `--drop-sparks` are how many wave sources you get at the
+start and on each drop. `--spark-radius` is how big a nucleation site is.
+`--spark-ceiling` withholds new sources above a given active fraction, and
+`--revive-below` forces them when the medium goes quiet.
+
+Sparks are seeded as an excited ball with a refractory half rather than a plain
+blob. A plain blob emits a spherical front; blocking one side breaks the front,
+and a broken front is what curls into a scroll.
 
 ## Options
 
@@ -112,11 +111,15 @@ reports the face crossed, so cube normals are exact and free.
 | `--hold-beats` `--min-hold` `--max-hold` | 4 / 2.0 / 10.0 | how long the parameters live |
 | `--distance` `--fov` `--orbit` `--elev` | 1.75 / 50 / 0.16 / 22 | camera |
 
+The audio sets the firing threshold, refractory length and excited width, and
+holds them between commits. Changing the state count reinterprets every cell's
+phase at once, so it wants to land on a musical boundary.
+
 ## Notes
 
-- Renders at roughly 3 fps at 1080p with 2x supersampling.
-- Long refractory saturates the medium: if wave spacing is shorter than the
-  refractory length, the tails overlap and the volume never rests. Shorter
-  `--refr-hi` keeps it porous.
-- `read_state` must return a copy — `np.frombuffer` views the read buffer
-  read-only, and sparks write into it.
+Rendering is Amanatides-Woo voxel traversal, which steps one cell at a time and
+reports the face crossed, so cube normals are exact and free.
+
+If you're modifying the code: `read_state` has to return a copy.
+`np.frombuffer` gives you a read-only view of the read buffer, and sparks write
+into it.
