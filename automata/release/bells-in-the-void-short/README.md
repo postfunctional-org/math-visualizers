@@ -1,6 +1,7 @@
-# wolfram-short
+# bells-in-the-void-short
 
-The upload package for `one-cell.mp4` (0:18, 1080x1920, 60fps).
+The upload package for `one-cell.mp4` (0:18, 1080x1920, 60fps), cut from the track in
+`../bells-in-the-void`.
 
 | file | field |
 | --- | --- |

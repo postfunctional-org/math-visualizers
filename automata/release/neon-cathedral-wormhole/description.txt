@@ -1,0 +1,43 @@
+The same track and the same 40 Wolfram rules as the mandala version, drawn as a
+corridor instead of a disc. Eight seconds of the automaton's history is on
+screen at once, rushing past you.
+
+Watch 1:38. The corner readout says 10, then 102 at 1:40, 114 at 1:41 and 26 at
+1:43. Put this next to the flat version and it reads the same four numbers at
+the same four seconds, because the same analysis is driving both. Only the
+geometry changed.
+
+---
+
+HOW IT WORKS
+
+A one-dimensional cellular automaton has one row of cells and one rule. The
+rule answers, for each of the eight ways a cell and its two neighbours can be
+arranged, whether the cell below comes out black or white. Eight answers is
+eight bits is a number from 0 to 255.
+
+Six FFT bands each own one bit of that number. Bit 0 and bit 7 are held at
+zero, one so empty space stays empty and one so solid blocks do not swallow
+the screen, which is why every rule on the end card is even and below 128.
+
+The mandala version puts one generation on each square ring, so age reads as
+distance in a flat way. This one maps age to screen radius through a
+perspective curve instead, so generations creep out of the vanishing point and
+then rush past the edge of the frame. The corridor holds 8 seconds of history
+and carries 256 cells across each octant of its wall. Nothing about the
+automaton changed. Only where its output is drawn.
+
+Bands are graded against the other bands in the same frame rather than against
+silence, or loudness would dominate and every bit would flip at once. Rules
+commit on a beat, hold 0.35 seconds minimum, and are forced after 4.
+
+Track: 144 BPM. Rules used: 2 4 6 8 10 12 14 20 22 24 26 28 34 40 42 48 56 58
+60 66 70 72 74 82 88 90 92 96 98 100 102 104 106 108 112 114 116 120 122 124.
+
+github.com/postfunctional-org/math-visualizers
+
+Screened for photosensitive-flash safety: 4 opposing luminance transitions in
+2 minutes 17, peak 1 in any one second, against a limit of 3. Largest
+single-frame luminance step is 0.004.
+
+#cellularautomata #generativeart #musicvisualizer #creativecoding #wormhole

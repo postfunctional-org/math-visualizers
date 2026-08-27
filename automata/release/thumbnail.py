@@ -38,12 +38,28 @@ def font(kind, size):
     return ImageFont.truetype(str(path), size)
 
 
-#          folder            source video                         at      line 1              line 2                          size
+# folder, source video, timestamp, the two lines of type, output size
 JOBS = [
-    ("wolfram-explainer", EXPLAINER / "wolfram_explained.mp4",   133.0, "THE MUSIC",         "PICKS THE RULE",       (1280, 720)),
-    ("bells-in-the-void", WOLFRAM / "Bells in the Void - wolfram.mp4",  46.35, "BELLS IN THE VOID", "CHOSEN BY THE MUSIC", (1280, 720)),
-    ("neon-cathedral",    WOLFRAM / "Neon Cathedral - wolfram.mp4",     79.22, "NEON CATHEDRAL",    "CHOSEN BY THE MUSIC", (1280, 720)),
-    ("wolfram-short",     HERE / "wolfram-short" / "one-cell.mp4",      15.0,  "ONE CELL",          "ONE RULE",            (1080, 1920)),
+    ("wolfram-explainer", EXPLAINER / "wolfram_explained.mp4", 133.0,
+     "THE MUSIC", "PICKS THE RULE", (1280, 720)),
+    ("wolfram-explainer-short", HERE / "wolfram-explainer-short" / "bits-to-rule.mp4",
+     14.0, "SIX BANDS", "ONE RULE NUMBER", (1080, 1920)),
+
+    ("bells-in-the-void", WOLFRAM / "Bells in the Void - wolfram.mp4", 46.35,
+     "BELLS IN THE VOID", "CHOSEN BY THE MUSIC", (1280, 720)),
+    ("bells-in-the-void-short", HERE / "bells-in-the-void-short" / "one-cell.mp4",
+     15.0, "ONE CELL", "ONE RULE", (1080, 1920)),
+
+    ("neon-cathedral", WOLFRAM / "Neon Cathedral - wolfram.mp4", 79.22,
+     "NEON CATHEDRAL", "CHOSEN BY THE MUSIC", (1280, 720)),
+    ("neon-cathedral-short", HERE / "neon-cathedral-short" / "neon-mandala.mp4",
+     10.0, "NEON CATHEDRAL", "ONE RULE AT A TIME", (1080, 1920)),
+
+    ("neon-cathedral-wormhole", WOLFRAM / "Neon Cathedral - wolfram tunnel.mp4",
+     68.26, "INSIDE THE RULE", "NEON CATHEDRAL", (1280, 720)),
+    ("neon-cathedral-wormhole-short",
+     HERE / "neon-cathedral-wormhole-short" / "neon-wormhole.mp4",
+     10.0, "INSIDE", "THE RULE", (1080, 1920)),
 ]
 
 

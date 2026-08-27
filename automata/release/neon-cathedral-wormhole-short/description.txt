@@ -1,0 +1,14 @@
+This corridor is one row of cells, and the walls are its own history. Eight
+seconds of it is on screen at once, rushing past.
+
+Six frequency bands of the track each own one bit of an eight bit rule number,
+so the music picks which law the cells obey rather than what colour they get.
+19 rules go past in these 18 seconds, and they are the same 19, in the same
+order, as the flat mandala cut of the same passage. The geometry is the only
+thing that differs.
+
+Rendered natively at 1080x1920, not cropped from the wide version.
+
+Full explainer and the code: github.com/postfunctional-org/math-visualizers
+
+#cellularautomata #generativeart #creativecoding #shorts
