@@ -39,6 +39,13 @@ grows and churns, and `cyclic3d/` gives you fronts moving through a medium.
 in its range produces waves, while `wolframvox/` has to search for a rule worth
 watching and regulate it once it finds one.
 
+## The explainer
+
+[`explainer/`](explainer) builds a narrated video that walks through what an
+elementary automaton is, how the FFT picks its rule, and ends on a `wolfram/`
+render of the same song. It is the quickest way to see the idea before reading
+any of the flags below.
+
 ## What the audio actually drives
 
 The FFT bands become the rule, in whatever form that project's automaton takes.

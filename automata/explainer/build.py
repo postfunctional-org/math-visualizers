@@ -80,17 +80,20 @@ def analyse(start, seconds, fps, nb_spec=48, nb_band=6):
     return {"spec": spec, "bands": bands, "wave": wave}
 
 
-def render_scenes(durs):
+def render_scenes(durs, cues):
     BUILD.mkdir(exist_ok=True)
     aud = analyse(62.0, 40.0, FPS)
 
     jobs = [
         ("00_title", TITLE_D, lambda w, d: scenes.title(w, d, FPS)),
         ("01_hook", durs["01_hook"], lambda w, d: scenes.hook(w, d, FPS)),
-        ("02_rule", durs["02_rule"], lambda w, d: scenes.rule_scene(w, d, FPS, 30)),
+        ("02_rule", durs["02_rule"],
+         lambda w, d: scenes.rule_scene(w, d, FPS, 30, cues.get("02_rule"))),
         ("03_zoo", durs["03_zoo"], lambda w, d: scenes.zoo(w, d, FPS)),
-        ("04_fft", durs["04_fft"], lambda w, d: scenes.fft_scene(w, d, FPS, aud)),
-        ("05_link", durs["05_link"], lambda w, d: scenes.link_scene(w, d, FPS, aud)),
+        ("04_fft", durs["04_fft"],
+         lambda w, d: scenes.fft_scene(w, d, FPS, aud, cues.get("04_fft"))),
+        ("05_link", durs["05_link"],
+         lambda w, d: scenes.link_scene(w, d, FPS, aud, cues.get("05_link"))),
         ("06_result", durs["06_result"],
          lambda w, d: scenes.result_scene(w, d, FPS, aud)),
         ("08_end", END_D, lambda w, d: scenes.endcard(w, d, FPS)),
@@ -110,6 +113,13 @@ def render_scenes(durs):
 def main():
     meta = json.loads((AUDIO / "durations.json").read_text())
     durs = {k: meta[k] + PAUSE[k] for k in PAUSE}
+    # narration.py measures these off the speech; they are in narration time,
+    # and the narration starts LEAD into its scene
+    cf = AUDIO / "cues.json"
+    cues = {k: [t + LEAD for t in v]
+            for k, v in json.loads(cf.read_text()).items()} if cf.exists() else {}
+    if not cues:
+        print("no cues.json; scenes fall back to their built-in timings")
 
     # scene start times, in order
     order = ["00_title", "01_hook", "02_rule", "03_zoo", "04_fft", "05_link",
@@ -131,12 +141,10 @@ def main():
 
     if "--mux-only" not in sys.argv:
         print("rendering scenes:")
-        render_scenes(durs)
+        render_scenes(durs, cues)
 
-    # finale: the footage from the same song position the bed has reached, so
-    # one continuous audio track stays in sync with it
-    # Both clips are cut at the song position the bed has reached, so the
-    # continuous audio track stays in sync across the cut for free.
+    # Footage and finale audio are both cut from FIN_SONG_AT, so they stay in
+    # sync with each other however long the explanation in front of them runs.
     print("cutting finale...", flush=True)
     subprocess.run(
         ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",

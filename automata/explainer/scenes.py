@@ -94,12 +94,19 @@ def hook(wr, dur, fps):
 # -------------------------------------------------------------------- rule
 
 
-def rule_scene(wr, dur, fps, rule=30):
-    """The mechanism: window of three, eight arrangements, eight bits."""
+def rule_scene(wr, dur, fps, rule=30, cues=None):
+    """The mechanism: window of three, eight arrangements, eight bits.
+
+    `cues` are the seconds at which the picture moves on, measured off the
+    narration itself (see narration.py). The defaults are what the first
+    narrator's timings worked out to, and are what you get if the alignment
+    files are missing.
+    """
     n = frames(dur, fps)
     lut = rule_table(rule)
     bits = "".join(str(lut[i]) for i in ORDER)
-    P1, P2, P3, P4 = 6.0, 14.0, 18.5, dur
+    P1, P2, P3 = cues or (6.0, 14.0, 18.5)
+    P4 = dur
 
     # a short, varied row so the sliding window produces visibly different
     # answers rather than a run of identical ones
@@ -237,10 +244,10 @@ def _spectrum(mag, nb):
     return out
 
 
-def fft_scene(wr, dur, fps, aud):
+def fft_scene(wr, dur, fps, aud, cues=None):
     """Waveform -> sum of tones -> spectrum."""
     n = frames(dur, fps)
-    P1, P2 = 4.6, 9.4
+    P1, P2 = cues or (4.6, 9.4)
     y_mid = 470
     wave = aud["wave"]
     spec = aud["spec"]
@@ -313,7 +320,7 @@ def fft_scene(wr, dur, fps, aud):
 # -------------------------------------------------------------------- link
 
 
-def link_scene(wr, dur, fps, aud):
+def link_scene(wr, dur, fps, aud, cues=None):
     """Six bands -> six free bits -> the rule number, driving a live automaton.
 
     A rule has eight bits, but two are pinned: bit 0 (000 -> 0) keeps vacuum
@@ -322,7 +329,7 @@ def link_scene(wr, dur, fps, aud):
     shown with the fixed ends dimmed so the arithmetic is visible.
     """
     n = frames(dur, fps)
-    P1, P2 = 6.4, 11.6
+    P1, P2 = cues or (6.4, 11.6)
     bands = aud["bands"]
     nb = bands.shape[1]
     thr = 0.5

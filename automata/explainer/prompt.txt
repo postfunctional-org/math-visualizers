@@ -23,8 +23,11 @@ PROJECT_DIR/explainer/.
                        4. THE OTHER HALF (the second system being connected)
                        5. THE LINK (how 3 and 4 join — the payoff)
                        6. THE RESULT (transition into the real footage)
-  VOICE .............. OpenAI TTS, model gpt-4o-mini-tts, voice "cedar",
-                       $OPENAI_API_KEY is in the environment
+  VOICE .............. ElevenLabs, model eleven_multilingual_v2, voice
+                       JBFqnCBsd6RMkjVDRZzb (George), $ELEVENLABS_API_KEY is
+                       in the environment. Use the /with-timestamps endpoint,
+                       not the plain one — the alignment it returns is what
+                       keeps the picture on the words (see below).
   FONTS .............. ~/Music/_asv/Ronald/fonts (+ fonts/styled), plus system
                        fonts; a mono face for numbers/bits reads much better
   PALETTE ............ take it from the source project so the explainer and the
@@ -51,9 +54,10 @@ that lands near 2 minutes.
 
 1. narration.py — generate the script section by section into audio/NAME.mp3,
    cache them (never regenerate unless the text changed or --force), and write
-   audio/durations.json. Pass an `instructions` field to shape delivery, e.g.
-   "Warm, curious, unhurried science-documentary narration. Let the short
-   sentences land; small pause before a reveal. Never breathless."
+   audio/durations.json and audio/cues.json. There is no field for delivery
+   notes, so shape it with voice_settings — stability 0.5, style 0, speed a
+   little under 1 for an unhurried read — and put pauses in the text with
+   <break time="0.4s" /> where a line needs room before a reveal.
 
 2. GENERATE NARRATION FIRST, THEN BUILD EACH SCENE TO ITS MEASURED LENGTH.
    Do not guess timings and cut audio to fit. Nothing drifts this way and no
@@ -98,6 +102,15 @@ Each of these cost real time. Do not rediscover them.
   inaudible at 0.09 — crossfade it out and bring the finale in from its own
   offset. Cut footage and finale audio from the SAME offset so they stay in
   sync with each other.
+
+* DO NOT PUT SCENE CUE TIMES IN THE SCENE CODE. Boundaries like "at 6.4 s
+  switch the heading" are tuned by eye against one narrator and are wrong the
+  moment the voice changes, the script is edited, or the speed setting moves.
+  Worse, they are quietly wrong to begin with: this video announced "ask each
+  band: are you loud?" while the narration was still explaining which bits are
+  pinned. Name the words a cue has to land on, look the time up in the
+  alignment the TTS returns, and pass it in. Fail loudly if the phrase is not
+  found exactly once.
 
 * VERIFY EVERY CLAIM AGAINST THE SOURCE. This video initially said "seven
   bands" because that convention was copied from a sibling project instead of
