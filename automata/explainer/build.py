@@ -40,6 +40,7 @@ FINALE_D = 30.0       # song has 30.56s left from there, and the last drop
 TAIL_FADE = 1.3       # footage fades to black into the end card
 XFADE = 1.2           # bed out / finale in
 LEAD = 0.25  # narration starts this far into its scene
+NARR_PEAK = 0.90      # loudest the narration may reach before the bed goes on
 
 
 def analyse(start, seconds, fps, nb_spec=48, nb_band=6):
@@ -78,6 +79,25 @@ def analyse(start, seconds, fps, nb_spec=48, nb_band=6):
     seg = seg / max(np.abs(seg).max(), 1e-9)
     wave = seg[::12]
     return {"spec": spec, "bands": bands, "wave": wave}
+
+
+def narration_gain():
+    """One gain for every section, measured rather than guessed.
+
+    This was `volume=1.35`, a number that suited the first narrator. A louder
+    voice put the sum 1.2 dB over full scale, which the aac encoder quietly
+    absorbed and nothing in a contact sheet or a duration check would show.
+    Scaling off the measured peak keeps the balance against the music and
+    leaves the headroom no matter who reads it.
+    """
+    peak = 0.0
+    for k in PAUSE:
+        raw = subprocess.run(
+            ["ffmpeg", "-v", "error", "-i", str(AUDIO / f"{k}.mp3"),
+             "-map", "a:0", "-ac", "1", "-f", "f32le", "-"],
+            capture_output=True).stdout
+        peak = max(peak, float(np.abs(np.frombuffer(raw, "<f4")).max()))
+    return NARR_PEAK / max(peak, 1e-6)
 
 
 def render_scenes(durs, cues):
@@ -165,11 +185,13 @@ def main():
 
     # audio: narration at its scene offset, over a music bed that swells for
     # the finale
+    gain = narration_gain()
+    print(f"narration gain {gain:.3f}", flush=True)
     ins, filts, mixes = [], [], []
     for i, k in enumerate(PAUSE):
         ins += ["-i", str(AUDIO / f"{k}.mp3")]
         ms = int((starts[k] + LEAD) * 1000)
-        filts.append(f"[{i + 1}:a]adelay={ms}|{ms},volume=1.35[n{i}]")
+        filts.append(f"[{i + 1}:a]adelay={ms}|{ms},volume={gain:.3f}[n{i}]")
         mixes.append(f"[n{i}]")
     # quiet bed under the narration, faded out as the finale arrives
     ins += ["-i", str(SONG)]

@@ -2,7 +2,7 @@
 
 Builds a narrated video explaining what a Wolfram automaton is, how the FFT link
 works, and ending on the music video itself. Output is
-`wolfram_explained.mp4`, 148 seconds, 1080p60.
+`wolfram_explained.mp4`, 140 seconds, 1080p60.
 
 ```bash
 export ELEVENLABS_API_KEY=...
@@ -27,11 +27,14 @@ uv run python narration.py --cues-only       # re-derive timings, no API calls
 
 ## Changing the voice
 
-`MATHVIZ_VOICE` takes an ElevenLabs voice ID. The default is George, who is
-warm and British and suits the script's spelling. `narration.py` lists a few
-others that fit, and delivery is shaped by `SETTINGS` in the same file rather
-than by a prose instruction, because this API has nowhere to put one. Where a
-line needs room before a reveal, the pause goes in the script text as a
+`MATHVIZ_VOICE` takes an ElevenLabs voice ID. The default is Mid-Narrative,
+which is a voice built in this workspace rather than a stock one, so it will
+not resolve from someone else's account. `narration.py` names two stock voices
+that suit the same script if you need one.
+
+Delivery is shaped by `SETTINGS` in that file rather than by a prose
+instruction, because this API has nowhere to put one, and where a line needs
+room before a reveal the pause goes in the script text as a
 `<break time="0.4s" />` tag.
 
 Changing voice means regenerating everything: `narration.py --force`, then a

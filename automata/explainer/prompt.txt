@@ -23,11 +23,13 @@ PROJECT_DIR/explainer/.
                        4. THE OTHER HALF (the second system being connected)
                        5. THE LINK (how 3 and 4 join — the payoff)
                        6. THE RESULT (transition into the real footage)
-  VOICE .............. ElevenLabs, model eleven_multilingual_v2, voice
-                       JBFqnCBsd6RMkjVDRZzb (George), $ELEVENLABS_API_KEY is
-                       in the environment. Use the /with-timestamps endpoint,
-                       not the plain one — the alignment it returns is what
-                       keeps the picture on the words (see below).
+  VOICE .............. ElevenLabs, model eleven_multilingual_v2,
+                       $ELEVENLABS_API_KEY is in the environment. Voice
+                       3AaXS5aEJxFivUowytNG (Mid-Narrative) if the workspace
+                       has it, else JBFqnCBsd6RMkjVDRZzb (George). Use the
+                       /with-timestamps endpoint, not the plain one — the
+                       alignment it returns is what keeps the picture on the
+                       words (see below).
   FONTS .............. ~/Music/_asv/Ronald/fonts (+ fonts/styled), plus system
                        fonts; a mono face for numbers/bits reads much better
   PALETTE ............ take it from the source project so the explainer and the
@@ -103,6 +105,12 @@ Each of these cost real time. Do not rediscover them.
   offset. Cut footage and finale audio from the SAME offset so they stay in
   sync with each other.
 
+* DO NOT HARD-CODE THE NARRATION GAIN. A `volume=` figure picked so one
+  narrator sat well over the music is wrong for the next one. A louder voice
+  put this mix 1.2 dB over full scale in 33 samples; the aac encoder swallowed
+  it, the decoded file measured -0.35 dBFS, and every check in this list
+  passed. Measure the peak across the narration files and scale to a target.
+
 * DO NOT PUT SCENE CUE TIMES IN THE SCENE CODE. Boundaries like "at 6.4 s
   switch the heading" are tuned by eye against one narrator and are wrong the
   moment the voice changes, the script is edited, or the speed setting moves.
@@ -136,6 +144,8 @@ Do not report done without these.
   - Audio: decode to mono and print per-window RMS. Confirm narration lands in
     every expected window, the bed is quiet, the finale is loud, and the fade
     reaches silence.
+  - Clipping: run the filter graph to pcm_f32le and count samples over 1.0.
+    Measuring the encoded file instead hides this, because the encoder clamps.
   - Flash safety: run PROJECT_DIR/wolfram/flashcheck.py on the result. Counts
     opposing luminance transitions properly; ad-hoc metrics overstate this
     badly. Getting visually close to busy content is what causes failures.

@@ -15,10 +15,11 @@ import base64, json, os, subprocess, sys, urllib.error, urllib.request
 from pathlib import Path
 
 API = "https://api.elevenlabs.io/v1/text-to-speech"
-# George: warm, British, middle-aged, tuned for narration. Alternatives that
-# suit the same script: onwK4e9ZLuTAKqWW03F9 (Daniel, steadier and more
-# news-read), XrExE9yKIg1WjnnlVkGX (Matilda), nPczCjzI2devNBz1zQrb (Brian).
-VOICE = os.environ.get("MATHVIZ_VOICE", "JBFqnCBsd6RMkjVDRZzb")
+# Mid-Narrative: warm, a little gravelly, American, deliberately unpolished.
+# Someone explaining what he built rather than presenting it, which is the
+# register this script is written in. Stock voices that fit if it is ever
+# unavailable: JBFqnCBsd6RMkjVDRZzb (George), onwK4e9ZLuTAKqWW03F9 (Daniel).
+VOICE = os.environ.get("MATHVIZ_VOICE", "3AaXS5aEJxFivUowytNG")
 MODEL = "eleven_multilingual_v2"
 FORMAT = "mp3_44100_192"
 # Warm, curious, unhurried. Stability mid so it varies without wandering,
