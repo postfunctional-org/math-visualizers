@@ -46,6 +46,10 @@ elementary automaton is, how the FFT picks its rule, and ends on a `wolfram/`
 render of the same song. It is the quickest way to see the idea before reading
 any of the flags below.
 
+[`release/`](release) holds the upload packages for that video and for the
+renders themselves: title, description, tags and a thumbnail per video, plus
+the exact command that reproduces each one.
+
 ## What the audio actually drives
 
 The FFT bands become the rule, in whatever form that project's automaton takes.

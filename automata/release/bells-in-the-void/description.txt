@@ -1,0 +1,40 @@
+36 Wolfram rules in 2 minutes 16, and the track chose every one of
+them. Nothing here is mapped to brightness or camera shake.
+
+Watch 1:42. The readout in the corner reads RULE 110, and still reads it at
+1:48. That is the Turing complete one. Over those six seconds a small cross
+grows into a lattice across the whole frame, and nothing about it was edited.
+The bands held their pattern, so the rule number stayed where it was.
+
+---
+
+HOW IT WORKS
+
+A one-dimensional cellular automaton has one row of cells and one rule. The
+rule answers, for each of the eight ways a cell and its two neighbours can be
+arranged, whether the cell below comes out black or white. Eight answers is
+eight bits is a number from 0 to 255.
+
+Six FFT bands each own one bit of that number. Bit 0 and bit 7 are held at
+zero, one so empty space stays empty and one so solid blocks do not swallow
+the screen, which is why every rule on the end card is even and below 128.
+
+Each generation is drawn as a square ring pushing out from the centre and
+mirrored eight ways. 480 cells per row, 480 generations on screen at once, so
+what you are watching is roughly the last eight seconds of the automaton's
+history at any moment.
+
+Bands are graded against the other bands in the same frame rather than against
+silence, or loudness would dominate and every bit would flip at once. Rules
+commit on a beat, hold 0.35 seconds minimum, and are forced after 4.
+
+Track: 144 BPM. Rules used: 14 22 28 30 38 42 44 46 52 54 56 60 62 64 66 70 80
+84 88 90 96 98 100 102 104 106 108 110 112 114 116 118 120 122 124 126.
+
+github.com/postfunctional-org/math-visualizers
+
+Screened for photosensitive-flash safety: 0 opposing luminance transitions in
+the whole file, against a limit of 3 in any one second. Largest single-frame
+luminance step is 0.001.
+
+#cellularautomata #generativeart #musicvisualizer #creativecoding #mandala

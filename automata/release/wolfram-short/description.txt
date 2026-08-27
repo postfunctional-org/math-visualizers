@@ -1,0 +1,12 @@
+It starts as a single lit cell in a row of dead ones. One rule, applied over and
+over, and every generation is drawn as a ring pushing out from the centre.
+
+The rule is not fixed. Six frequency bands of the track each own one bit of an
+eight bit number, so the music is choosing which law the cells obey, frame by
+frame. Bass on the left of the spectrum, treble on the right.
+
+Rendered natively at 1080x1920, not cropped from the wide version.
+
+Full explainer and the code: github.com/postfunctional-org/math-visualizers
+
+#cellularautomata #generativeart #creativecoding #shorts

@@ -8,6 +8,9 @@
 # absolute paths from whichever machine built it
 explainer/build/
 
+# release: the 168-wide thumbnail proofs, which exist to be looked at once
+release/*-168.png
+
 # Python
 __pycache__/
 *.py[oc]
