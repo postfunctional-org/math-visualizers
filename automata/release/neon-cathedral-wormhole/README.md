@@ -33,14 +33,21 @@ perspective curve 1.8. The rng is seeded, so this reproduces exactly.
 
 ## The moment the description points at
 
-1:38 to 1:43, where the readout runs 10, 102, 114, 26. The claim worth making
-is that the flat version reads the same four numbers at the same four seconds,
-which was checked by pulling frames at 98, 100, 101.5 and 103 from both files.
+1:38 to 1:43, where the readout runs 10, 102, 114, 26 and the corridor walls go
+from packed magenta to dark blue chevrons to thin teal ribs on black. Read off
+frames at 98, 100, 101.5, 103 and 105 seconds.
 
-The two renders share 40 of the 41 rules the flat one produces; the flat cut
-also hits rule 30 and this one does not. The vertical shorts cut from the same
-passage of both produce the same 19 rules in the same order. Same analysis,
-different geometry, which is the whole point of the pair.
+The description used to open by comparing this to the mandala cut of the same
+track, and spent its first two lines, the only ones a viewer sees before
+tapping "more", on that comparison. Someone arriving here cold has not seen the
+other video and does not know what "the flat version" means. It now describes
+the corridor on its own terms.
+
+The comparison is still true and still worth knowing when scheduling the two:
+frames pulled from both files at 98, 100, 101.5 and 103 seconds read the same
+four rules, the two renders share 40 of the 41 rules the flat cut produces, and
+the vertical shorts cut from the same passage of each print the same 19 rules
+in the same order. That belongs here, not in a description.
 
 ## It is a 1.6 GB file
 
