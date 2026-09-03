@@ -1,47 +1,23 @@
-The walls of this corridor are one row of cells remembering itself. Eight
-seconds of the automaton's history is on screen at once, rushing past you.
+The walls of this corridor are one row of cells remembering itself. Eight seconds of the automaton's history is on screen at once, rushing past you.
 
-Watch 1:38. The readout in the corner says 10 and the corridor is dense, packed
-magenta from the near edge all the way to the vanishing point. At 1:40 it reads
-102 and the walls have thinned out. At 1:41 it is 114 and they have turned to
-dark blue chevrons. By 1:43 it is 26 and the corridor is nearly empty, thin
-teal ribs on black. Five seconds, four different laws, none of them chosen by
-hand. The bands of the track crossed a loudness line in a different combination
-each time.
+Watch 1:38. The readout in the corner says 10 and the corridor is dense, packed magenta from the near edge all the way to the vanishing point. At 1:40 it reads 102 and the walls have thinned out. At 1:41 it is 114 and they have turned to dark blue chevrons. By 1:43 it is 26 and the corridor is nearly empty, thin teal ribs on black. Five seconds, four different laws, none of them chosen by hand. The bands of the track crossed a loudness line in a different combination each time.
 
 ---
 
 HOW IT WORKS
 
-A one-dimensional cellular automaton has one row of cells and one rule. The
-rule answers, for each of the eight ways a cell and its two neighbours can be
-arranged, whether the cell below comes out black or white. Eight answers is
-eight bits is a number from 0 to 255. That number is the whole program.
+A one-dimensional cellular automaton has one row of cells and one rule. The rule answers, for each of the eight ways a cell and its two neighbours can be arranged, whether the cell below comes out black or white. Eight answers is eight bits is a number from 0 to 255. That number is the whole program.
 
-Six FFT bands each own one bit of it. Bit 0 and bit 7 are held at zero, one so
-empty space stays empty and one so solid blocks do not swallow the screen,
-which is why every rule on the end card is even and below 128. The music is
-picking the law the cells obey, not the colour they get drawn in.
+Six FFT bands each own one bit of it. Bit 0 and bit 7 are held at zero, one so empty space stays empty and one so solid blocks do not swallow the screen, which is why every rule on the end card is even and below 128. The music is picking the law the cells obey, not the colour they get drawn in.
 
-The corridor is how that history is laid out. Age maps to screen radius through
-a perspective curve, so a generation is born at the vanishing point, creeps
-outward, and then rushes past the edge of the frame. It holds 8 seconds of
-history and carries 256 cells across each octant of its wall. The texture on
-the walls is the automaton's output, so when the rule changes the walls change
-with it, and you watch the old rule recede while the new one arrives.
+The corridor is how that history is laid out. Age maps to screen radius through a perspective curve, so a generation is born at the vanishing point, creeps outward, and then rushes past the edge of the frame. It holds 8 seconds of history and carries 256 cells across each octant of its wall. The texture on the walls is the automaton's output, so when the rule changes the walls change with it, and you watch the old rule recede while the new one arrives.
 
-Bands are graded against the other bands in the same frame rather than against
-silence, or loudness would dominate and every bit would flip at once. Rules
-commit on a beat, hold 0.35 seconds minimum, and are forced after 4.
+Bands are graded against the other bands in the same frame rather than against silence, or loudness would dominate and every bit would flip at once. Rules commit on a beat, hold 0.35 seconds minimum, and are forced after 4.
 
-Track: 144 BPM. 40 rules used, every one of them chosen by the audio: 2 4 6 8
-10 12 14 20 22 24 26 28 34 40 42 48 56 58 60 66 70 72 74 82 88 90 92 96 98 100
-102 104 106 108 112 114 116 120 122 124.
+Track: 144 BPM. 40 rules used, every one of them chosen by the audio: 2 4 6 8 10 12 14 20 22 24 26 28 34 40 42 48 56 58 60 66 70 72 74 82 88 90 92 96 98 100 102 104 106 108 112 114 116 120 122 124.
 
 github.com/postfunctional-org/math-visualizers
 
-Screened for photosensitive-flash safety: 4 opposing luminance transitions in
-2 minutes 17, peak 1 in any one second, against a limit of 3. Largest
-single-frame luminance step is 0.004.
+Screened for photosensitive-flash safety: 4 opposing luminance transitions in 2 minutes 17, peak 1 in any one second, against a limit of 3. Largest single-frame luminance step is 0.004.
 
 #cellularautomata #generativeart #musicvisualizer #creativecoding #wormhole

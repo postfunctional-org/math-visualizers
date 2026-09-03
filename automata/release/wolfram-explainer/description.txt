@@ -1,12 +1,6 @@
-Every frame of this is one row of cells, drawn as a ring. The music does not
-pick the colors. It picks the rule the cells obey.
+Every frame of this is one row of cells, drawn as a ring. The music does not pick the colors. It picks the rule the cells obey.
 
-Watch 1:23. Six bars, a 1 or a 0 under each depending on which side of the
-loudness line it sits, and those six digits assembled into an eight bit number
-with both ends greyed out. The grey ends are the two bits the music is not
-allowed to touch. The gold number next to them is the rule, recomputed from
-the bars on every single frame, which is why it changes faster than you can
-read it.
+Watch 1:23. Six bars, a 1 or a 0 under each depending on which side of the loudness line it sits, and those six digits assembled into an eight bit number with both ends greyed out. The grey ends are the two bits the music is not allowed to touch. The gold number next to them is the rule, recomputed from the bars on every single frame, which is why it changes faster than you can read it.
 
 0:00 One cell, one rule
 0:13 The rule is a number
@@ -20,35 +14,18 @@ read it.
 
 HOW IT WORKS
 
-An elementary cellular automaton looks at three cells, a cell and its two
-neighbours, and answers one question for each of the eight arrangements those
-three can be in: is the cell below black, or white? Eight answers, written as
-eight bits, read as a number between 0 and 255. That number is the rule.
+An elementary cellular automaton looks at three cells, a cell and its two neighbours, and answers one question for each of the eight arrangements those three can be in: is the cell below black, or white? Eight answers, written as eight bits, read as a number between 0 and 255. That number is the rule.
 
-Two of the eight are pinned. Bit 0 keeps empty space empty and bit 7 stops
-solid blocks swallowing the screen, so six are free. Six FFT bands drive those
-six bits. Every rule this video produces is even and under 128, which is that
-constraint visible on the surface.
+Two of the eight are pinned. Bit 0 keeps empty space empty and bit 7 stops solid blocks swallowing the screen, so six are free. Six FFT bands drive those six bits. Every rule this video produces is even and under 128, which is that constraint visible on the surface.
 
-A band is graded against the other bands in the same frame, not against
-silence. Absolute band energy is dominated by loudness, so thresholding it
-directly flips every bit together and all you have drawn is a volume meter.
-Rule changes commit on a beat, hold for at least 0.35 seconds, and are forced
-after 4.
+A band is graded against the other bands in the same frame, not against silence. Absolute band energy is dominated by loudness, so thresholding it directly flips every bit together and all you have drawn is a volume meter. Rule changes commit on a beat, hold for at least 0.35 seconds, and are forced after 4.
 
-The last 30 seconds are the visualizer running on its own. One row of 480
-cells, one ring per generation pushing out from the centre, 480 generations on
-screen at once, mirrored eight ways.
+The last 30 seconds are the visualizer running on its own. One row of 480 cells, one ring per generation pushing out from the centre, 480 generations on screen at once, mirrored eight ways.
 
-Python with numpy and Pillow, ffmpeg for audio and video, moderngl nowhere in
-this one because the mandala is cheap enough on a CPU. Narration is ElevenLabs.
-The moments the animation changes what it shows are read out of the returned
-word timings rather than set by hand, so the picture stays on the sentence
-even if the script or the voice changes.
+Python with numpy and Pillow, ffmpeg for audio and video, moderngl nowhere in this one because the mandala is cheap enough on a CPU. Narration is ElevenLabs. The moments the animation changes what it shows are read out of the returned word timings rather than set by hand, so the picture stays on the sentence even if the script or the voice changes.
 
 github.com/postfunctional-org/math-visualizers
 
-Screened for photosensitive-flash safety: 2 opposing luminance transitions in
-2 minutes 19, peak 1 in any one second, against a limit of 3.
+Screened for photosensitive-flash safety: 2 opposing luminance transitions in 2 minutes 19, peak 1 in any one second, against a limit of 3.
 
 #cellularautomata #generativeart #creativecoding #musicvisualizer #python

@@ -1,4 +1,1 @@
-cellular automata, wolfram, music visualizer, audio reactive, generative art,
-creative coding, math art, procedural art, algorithmic art, tunnel, wormhole,
-flythrough, corridor, fourier transform, fft, python, numpy, visual music,
-code art, emergence
+cellular automata, wolfram, music visualizer, audio reactive, generative art, creative coding, math art, procedural art, algorithmic art, tunnel, wormhole, flythrough, corridor, fourier transform, fft, python, numpy, visual music, code art, emergence

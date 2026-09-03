@@ -1,4 +1,1 @@
-cellular automata, wolfram, music visualizer, audio reactive, generative art,
-creative coding, math art, procedural art, algorithmic art, mandala,
-kaleidoscope, fourier transform, fft, python, numpy, visual music, code art,
-electronic music, emergence, rule 110
+cellular automata, wolfram, music visualizer, audio reactive, generative art, creative coding, math art, procedural art, algorithmic art, mandala, kaleidoscope, fourier transform, fft, python, numpy, visual music, code art, electronic music, emergence, rule 110

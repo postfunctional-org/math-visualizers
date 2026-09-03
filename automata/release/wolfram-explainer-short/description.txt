@@ -1,10 +1,6 @@
-Six frequency bands, each one either above or below a loudness line. That is
-six ones and zeros, and those six digits are the rule the row of cells at the
-bottom is obeying.
+Six frequency bands, each one either above or below a loudness line. That is six ones and zeros, and those six digits are the rule the row of cells at the bottom is obeying.
 
-The two greyed digits on the ends never move. One keeps empty space empty, the
-other stops solid blocks swallowing the screen, which leaves exactly six for
-the music to drive.
+The two greyed digits on the ends never move. One keeps empty space empty, the other stops solid blocks swallowing the screen, which leaves exactly six for the music to drive.
 
 Cut from the full explainer: github.com/postfunctional-org/math-visualizers
 

@@ -1,43 +1,23 @@
-41 Wolfram rules in 2 minutes 17, and the track chose every one of
-them. Nothing here is mapped to brightness or camera shake.
+41 Wolfram rules in 2 minutes 17, and the track chose every one of them. Nothing here is mapped to brightness or camera shake.
 
-Watch 1:38. Over the next five seconds the corner readout goes 10, then 102,
-then 114, then 26, and the picture goes with it: a filled square opens into a
-hollow one, breaks into beads strung along a cross, and collapses to a single
-diamond. None of that is an edit or a transition. Different frequency bands
-crossed the loudness line, so the automaton was handed a different law four
-times.
+Watch 1:38. Over the next five seconds the corner readout goes 10, then 102, then 114, then 26, and the picture goes with it: a filled square opens into a hollow one, breaks into beads strung along a cross, and collapses to a single diamond. None of that is an edit or a transition. Different frequency bands crossed the loudness line, so the automaton was handed a different law four times.
 
 ---
 
 HOW IT WORKS
 
-A one-dimensional cellular automaton has one row of cells and one rule. The
-rule answers, for each of the eight ways a cell and its two neighbours can be
-arranged, whether the cell below comes out black or white. Eight answers is
-eight bits is a number from 0 to 255.
+A one-dimensional cellular automaton has one row of cells and one rule. The rule answers, for each of the eight ways a cell and its two neighbours can be arranged, whether the cell below comes out black or white. Eight answers is eight bits is a number from 0 to 255.
 
-Six FFT bands each own one bit of that number. Bit 0 and bit 7 are held at
-zero, one so empty space stays empty and one so solid blocks do not swallow
-the screen, which is why every rule on the end card is even and below 128.
+Six FFT bands each own one bit of that number. Bit 0 and bit 7 are held at zero, one so empty space stays empty and one so solid blocks do not swallow the screen, which is why every rule on the end card is even and below 128.
 
-Each generation is drawn as a square ring pushing out from the centre and
-mirrored eight ways. 480 cells per row, 480 generations on screen at once, so
-what you are watching is roughly the last eight seconds of the automaton's
-history at any moment.
+Each generation is drawn as a square ring pushing out from the centre and mirrored eight ways. 480 cells per row, 480 generations on screen at once, so what you are watching is roughly the last eight seconds of the automaton's history at any moment.
 
-Bands are graded against the other bands in the same frame rather than against
-silence, or loudness would dominate and every bit would flip at once. Rules
-commit on a beat, hold 0.35 seconds minimum, and are forced after 4.
+Bands are graded against the other bands in the same frame rather than against silence, or loudness would dominate and every bit would flip at once. Rules commit on a beat, hold 0.35 seconds minimum, and are forced after 4.
 
-Track: 144 BPM. Rules used: 2 4 6 8 10 12 14 20 22 24 26 28 30 34 40 42 48 56
-58 60 66 70 72 74 82 88 90 92 96 98 100 102 104 106 108 112 114 116 120 122
-124.
+Track: 144 BPM. Rules used: 2 4 6 8 10 12 14 20 22 24 26 28 30 34 40 42 48 56 58 60 66 70 72 74 82 88 90 92 96 98 100 102 104 106 108 112 114 116 120 122 124.
 
 github.com/postfunctional-org/math-visualizers
 
-Screened for photosensitive-flash safety: 0 opposing luminance transitions in
-the whole file, against a limit of 3 in any one second. Largest single-frame
-luminance step is 0.001.
+Screened for photosensitive-flash safety: 0 opposing luminance transitions in the whole file, against a limit of 3 in any one second. Largest single-frame luminance step is 0.001.
 
 #cellularautomata #generativeart #musicvisualizer #creativecoding #mandala

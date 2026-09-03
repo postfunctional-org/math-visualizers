@@ -1,9 +1,6 @@
-One row of cells. Each generation drawn as a ring pushing out from the centre,
-mirrored eight ways.
+One row of cells. Each generation drawn as a ring pushing out from the centre, mirrored eight ways.
 
-The rule the cells obey is not fixed. Six frequency bands of the track each own
-one bit of an eight bit number, so the music is picking the law, not the
-palette. 19 different rules go past in these 18 seconds.
+The rule the cells obey is not fixed. Six frequency bands of the track each own one bit of an eight bit number, so the music is picking the law, not the palette. 19 different rules go past in these 18 seconds.
 
 Rendered natively at 1080x1920, not cropped from the wide version.
 

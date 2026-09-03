@@ -6,6 +6,13 @@ the whole upload.
 
 Every long video has a short cut from the same material, so they post as pairs.
 
+`description.txt` and `tags.txt` are not hard wrapped. They get pasted into a
+box that wraps on its own, so a break at column 80 lands in the middle of a
+sentence and stays there. One line per paragraph, one line for the whole tag
+list, and a line of its own only where the destination needs one: each chapter,
+the separator, the link, the hashtags. The README files in here are ordinary
+prose and stay wrapped like the rest of the repo.
+
 | folder | video | length |
 | --- | --- | --- |
 | [`wolfram-explainer/`](wolfram-explainer) | the narrated explainer, built by `../explainer` | 2:19, 1080p60 |
